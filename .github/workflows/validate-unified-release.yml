@@ -1,6 +1,9 @@
 name: Validate unified release source
 on:
   workflow_call:
+    secrets:
+      RELEASE_READ_TOKEN:
+        required: true
     inputs:
       source_sha:
         required: true
@@ -34,6 +37,7 @@ jobs:
         with:
           repository: EezPlatforms/eezevent-webapp
           ref: ${{ inputs.source_sha }}
+          token: ${{ secrets.RELEASE_READ_TOKEN || github.token }}
           persist-credentials: false
       - name: Verify frozen source
         env:
