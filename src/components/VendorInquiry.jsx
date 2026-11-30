@@ -8,7 +8,7 @@ import { fetchClientEvents, sendVendorInquiry } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { RouterLink, useNavigate } from "../lib/navigation";
 
-export default function VendorInquiry({ serviceSlug, serviceId, serviceName, returnTo, initialOpen = false, initialEvent = "", open: controlledOpen, onOpenChange }) {
+export default function VendorInquiry({ serviceSlug, serviceId, serviceName, returnTo, initialOpen = false, initialEvent = "", open: controlledOpen, onOpenChange, showTrigger = true }) {
   const { auth, authReady, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
   const [internalOpen, setInternalOpen] = useState(initialOpen);
@@ -66,7 +66,7 @@ export default function VendorInquiry({ serviceSlug, serviceId, serviceName, ret
   if (!authReady || (isAuthenticated && !isHost)) return null;
 
   return <>
-    <Paper component="section" aria-label="Inquire about this vendor" variant="outlined" sx={{ p: { xs: 2, sm: 2.5 }, borderRadius: 2.5 }}>
+    {showTrigger && <Paper component="section" aria-label="Inquire about this vendor" variant="outlined" sx={{ p: { xs: 2, sm: 2.5 }, borderRadius: 2.5 }}>
       <Stack direction={{ xs: "column", sm: "row" }} gap={2} alignItems={{ xs: "stretch", sm: "center" }} justifyContent="space-between">
         <Box><Typography component="h2" variant="h6">Interested in this vendor?</Typography><Typography variant="body2" color="text.secondary" sx={{ mt: .5 }}>{isHost ? "Choose an event and send a message about what you need." : "Sign in as a Host to choose or create an event and send an inquiry."}</Typography></Box>
         <Stack spacing={1} sx={{ flexShrink: 0 }}>
@@ -74,7 +74,7 @@ export default function VendorInquiry({ serviceSlug, serviceId, serviceName, ret
           {!isAuthenticated && <Button component={RouterLink} to={signupPath} color="secondary" size="small">Create a Host account</Button>}
         </Stack>
       </Stack>
-    </Paper>
+    </Paper>}
     <Dialog open={open} onClose={() => { if (!sending) setOpen(false); }} fullWidth maxWidth="sm" aria-labelledby="vendor-inquiry-title">
       <DialogTitle id="vendor-inquiry-title" sx={{ pr: 7 }}>{sent ? "Inquiry sent" : `Send an inquiry to ${serviceName || "this vendor"}`}</DialogTitle>
       <IconButton aria-label="Close inquiry" onClick={() => setOpen(false)} disabled={sending} sx={{ position: "absolute", right: 12, top: 12 }}><CloseRoundedIcon /></IconButton>
