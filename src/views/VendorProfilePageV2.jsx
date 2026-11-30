@@ -218,17 +218,21 @@ export default function VendorProfilePageV2({serviceId,initialProfile,returnTo =
       {reviewCount > 0 && average != null && <Stack direction="row" alignItems="center" gap={2} sx={{ mb: 3 }}><Typography variant="h3" fontWeight={700}>{Number(average).toFixed(1)}</Typography><Box><Rating value={Number(average)} precision={0.1} readOnly /><Typography color="text.secondary" variant="body2">{reviewCount} reviews</Typography></Box></Stack>}
       {reviewError && <Alert severity="warning" sx={{ mb: 2 }}>{reviewError}</Alert>}
       {!reviews.length && !reviewError && <Typography color="text.secondary">No reviews yet.</Typography>}
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(2, minmax(0, 1fr))" }, gap: 2 }}>{reviews.map(review => <Box key={review.id} sx={{ p: 2, border: "1px solid", borderColor: "divider", borderRadius: 2, breakInside: "avoid" }}>
-        <Typography fontWeight={700}>{review.authorName || "EezEvent customer"}</Typography>
-        <Rating value={Number(review.rating) || 0} readOnly size="small" />
-        <Typography sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{review.comment}</Typography>
-        {review.vendorResponse && <Box sx={{ ml: 2, mt: 1.5, p: 2, borderLeft: "3px solid", borderColor: "primary.main", backgroundColor: "var(--eez-surface-7)" }}>
-          <Typography fontWeight={700}>Vendor response</Typography><Typography sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{review.vendorResponse}</Typography>
-        </Box>}
-      </Box>)}</Box>
+      <Box sx={{ columnCount: { xs: 1, md: 2 }, columnGap: 2, "@media print": { columnCount: 2 } }}>
+        {reviews.map(review => <Box key={review.id} sx={{ display: "inline-block", verticalAlign: "top", width: "100%", boxSizing: "border-box", mb: 1.5, p: 1.5, border: "1px solid", borderColor: "divider", borderRadius: 2, breakInside: "avoid" }}>
+          <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={.5}>
+            <Typography variant="body2" fontWeight={700} sx={{ overflowWrap: "anywhere", minWidth: 0 }}>{review.authorName || "EezEvent customer"}</Typography>
+            <Rating value={Number(review.rating) || 0} readOnly size="small" />
+          </Stack>
+          {review.comment?.trim() && <Typography variant="body2" sx={{ mt: .75, lineHeight: 1.55, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{review.comment}</Typography>}
+          {review.vendorResponse && <Box sx={{ mt: 1, px: 1.25, py: .75, borderLeft: "2px solid", borderColor: "primary.main", backgroundColor: "var(--eez-surface-7)" }}>
+            <Typography variant="caption" component="div" fontWeight={700}>Vendor response</Typography><Typography variant="body2" sx={{ lineHeight: 1.5, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{review.vendorResponse}</Typography>
+          </Box>}
+        </Box>)}
+      </Box>
       {offset < reviewCount && <Button sx={{ mt: 2 }} onClick={loadMore} disabled={moreLoading}>{moreLoading ? "Loading..." : "Load more reviews"}</Button>}
     </Paper>
-    {hasBusinessContact && <Paper component="section" id="contact" aria-labelledby="business-information-title" sx={{ ...card, p: { xs: 2, md: 2.5 } }}>
+    {hasBusinessContact && <Paper component="section" id="contact" aria-labelledby="business-information-title" sx={{ ...card, p: { xs: 2, md: 2.5 }, "@media print": { breakInside: "avoid" } }}>
       <Typography component="h2" id="business-information-title" sx={{ ...sectionTitle, fontSize: { xs: 20, md: 22 }, mb: 1.5 }}>About the business</Typography>
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" }, columnGap: 3, rowGap: 1.5, overflowWrap: "anywhere", "& .MuiLink-root": { typography: "body2", py: .25, color: "var(--eez-ink-3)", "&:hover": { color: "var(--eez-ink-4)" } } }}>
         {(business.contact_name || business.business_name) && <Stack direction="row" spacing={1} alignItems="flex-start">
