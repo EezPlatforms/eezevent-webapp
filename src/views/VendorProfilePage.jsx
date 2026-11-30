@@ -4,8 +4,13 @@ import { useAuth } from "../lib/auth";
 import SendRoundedIcon from "@mui/icons-material/SendRounded";
 import VendorInquiry from "../components/VendorInquiry";
 import { RouterLink } from "../lib/navigation";
-import { buildProfileImages } from "../lib/vendorProfileImages";
+import { buildProfileImages, profileImageTitle } from "../lib/vendorProfileImages";
 import { formatContactPhone } from "../lib/contactPhone";
+import { vendorSocialLinks } from "../lib/vendorSocialLinks";
+import InstagramIcon from "@mui/icons-material/Instagram";
+import LanguageRoundedIcon from "@mui/icons-material/LanguageRounded";
+import XIcon from "@mui/icons-material/X";
+import LinkedInIcon from "@mui/icons-material/LinkedIn";
 import { formatPrice } from "../lib/formatPrice";
 import { useEffect, useState } from "react";
 
@@ -118,14 +123,17 @@ export default function VendorProfilePage({serviceId,initialProfile,returnTo = n
   const service = profile?.service || {};
   const business = profile?.business || {};
   const businessAddress = [business.street, business.city, business.state, business.zip].filter(Boolean).join(", ");
-  const hasBusinessContact = Boolean(business.business_name || business.contact_name || business.phone || business.email || businessAddress);
+  const socialLinks = vendorSocialLinks(service);
+  const socialIcons = { instagram: InstagramIcon, facebook: LanguageRoundedIcon, twitter: XIcon, linkedin: LinkedInIcon };
+  const hasBusinessContact = socialLinks.length > 0 || Boolean(business.business_name || business.contact_name || business.phone || business.email || businessAddress);
   const location = [service.service_city || business.city, service.service_state || business.state].filter(Boolean).join(", ");
   const card = { p: { xs: 2.5, md: 4 }, border: "var(--eez-border-5)", background: "var(--eez-surface-16)", borderRadius: 3, boxShadow: "none" };
   const sectionTitle = { fontSize: { xs: 23, md: 27 }, letterSpacing: "-0.02em", mb: 2.5 };
   const viewerItems = viewer?.kind === "catalog"
     ? catalog.map((item, index) => ({ ...item, title: item.title?.trim() || `Service package ${index + 1}`, package: true }))
-    : images;
+    : images.map((image, index) => ({ ...image, title: profileImageTitle(image, index) }));
   const imageButton = { display: "block", width: "100%", textAlign: "left", "&:focus-visible": { outline: "3px solid #b8c1ff", outlineOffset: -3 }, "&:hover img": { opacity: .85 } };
+  const imageTitleStyle = { position: "absolute", bottom: 0, left: 0, right: 0, px: 2, pt: 3, pb: 1.5, color: "common.white", background: "linear-gradient(transparent, rgba(0,0,0,.85))", fontWeight: 600, overflowWrap: "anywhere", pointerEvents: "none" };
   const hasRating = reviewCount > 0 && average != null;
 
   if (loading) return <Stack alignItems="center" sx={{ py: 10 }}><CircularProgress /></Stack>;
@@ -157,8 +165,9 @@ export default function VendorProfilePage({serviceId,initialProfile,returnTo = n
       </Stack>
     </Box>
     {images.length > 0 && <Box component="section" aria-label="Vendor portfolio" sx={{ display: "grid", gridTemplateColumns: images.length > 1 ? { xs: "1fr 1fr", md: images.length === 4 ? "1fr 1fr" : images.length < 5 ? "2fr 1fr" : "2fr 1fr 1fr" } : "1fr", gap: 1.5, borderRadius: 3, overflow: "hidden" }}>
-      {images.slice(0, 5).map((image, index) => <ButtonBase aria-label={`View portfolio photo ${index + 1}`} onClick={() => setViewer({ kind: "portfolio", index })} key={image.id || index} sx={{ ...imageButton, position: "relative", gridColumn: index === 0 ? { xs: "1 / -1", md: images.length > 1 ? "1" : "1 / -1" } : "auto", gridRow: index === 0 ? { md: images.length === 3 || images.length >= 5 ? "span 2" : "auto" } : "auto", minWidth: 0 }}>
-        <Box component="img" src={image.url} alt={image.caption || `${service.name} portfolio photo ${index + 1}`} loading={index === 0 ? "eager" : "lazy"} sx={{ display: "block", width: "100%", height: index === 0 ? { xs: 260, md: images.length === 4 ? 204 : 420 } : { xs: 140, md: images.length > 2 ? 204 : 420 }, objectFit: "cover" }} />
+      {images.slice(0, 5).map((image, index) => <ButtonBase aria-label={`View ${profileImageTitle(image, index)}`} onClick={() => setViewer({ kind: "portfolio", index })} key={image.id || index} sx={{ ...imageButton, position: "relative", gridColumn: index === 0 ? { xs: "1 / -1", md: images.length > 1 ? "1" : "1 / -1" } : "auto", gridRow: index === 0 ? { md: images.length === 3 || images.length >= 5 ? "span 2" : "auto" } : "auto", minWidth: 0 }}>
+        <Box component="img" src={image.url} alt={image.caption || profileImageTitle(image, index)} title={profileImageTitle(image, index)} loading={index === 0 ? "eager" : "lazy"} sx={{ display: "block", width: "100%", height: index === 0 ? { xs: 260, md: images.length === 4 ? 204 : 420 } : { xs: 140, md: images.length > 2 ? 204 : 420 }, objectFit: "cover" }} />
+        <Typography component="span" variant="body2" sx={imageTitleStyle}>{profileImageTitle(image, index)}</Typography>
         {index === 0 && service.price && <Box component="span" sx={{ position: "absolute", top: { xs: 12, sm: 16 }, right: { xs: 12, sm: 16 }, maxWidth: "calc(100% - 32px)", px: 2, py: 1.25, borderRadius: 2, bgcolor: "rgba(255,255,255,.95)", color: "#18243b", boxShadow: "0 4px 16px rgba(0,0,0,.15)", pointerEvents: "none", textAlign: "right" }}>
           <Typography component="span" variant="caption" sx={{ display: "block", color: "#526078" }}>Starting price</Typography>
           <Typography component="span" sx={{ display: "block", fontWeight: 700, fontSize: { xs: 16, sm: 20 }, lineHeight: 1.35, overflowWrap: "anywhere" }}>{formatPrice(service.price)}</Typography>
@@ -203,13 +212,22 @@ export default function VendorProfilePage({serviceId,initialProfile,returnTo = n
           <Box sx={{ minWidth: 0 }}><Link href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(businessAddress)}`} target="_blank" rel="noopener noreferrer" aria-label={`Open ${businessAddress} in Google Maps (opens in a new tab)`} underline="hover" sx={{ display: "block" }}>{businessAddress}</Link></Box>
         </Stack>}
       </Box>
+      {socialLinks.length > 0 && <Box sx={{ mt: 2, pt: 2, borderTop: "var(--eez-border-7)" }}>
+        <Typography component="h3" variant="subtitle2" sx={{ mb: 1 }}>Social profiles</Typography>
+        <Stack direction="row" flexWrap="wrap" gap={1}>
+          {socialLinks.map(({ key, label, href }) => {
+            const Icon = socialIcons[key];
+            return <Button key={key} component="a" href={href} target="_blank" rel="noopener noreferrer" variant="outlined" color="secondary" size="small" startIcon={<Icon fontSize="small" />} aria-label={`${label} (opens in a new tab)`}>{label}</Button>;
+          })}
+        </Stack>
+      </Box>}
     </Paper>}
     {catalog.length > 0 && <Paper component="section" id="services" sx={card}><Typography component="h2" sx={sectionTitle}>Services & catalog</Typography>
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)" }, gap: 2 }}>
         {catalog.map((item, index) => <Paper key={item.id || index} sx={{ backgroundColor: "var(--eez-surface-17)", border: "var(--eez-border-7)", boxShadow: "none", borderRadius: 2, overflow: "hidden" }}>
           <ButtonBase onClick={() => setViewer({ kind: "catalog", index })} aria-label={`View ${item.title?.trim() || `service package ${index + 1}`}`} sx={{ ...imageButton, height: "100%", display: "flex", flexDirection: "column", alignItems: "stretch", justifyContent: "flex-start" }}>
             {item.url && <Box sx={{ position: "relative", width: "100%" }}>
-              <Box component="img" src={item.url} alt={item.title || `Service package ${index + 1}`} loading="lazy" sx={{ display: "block", width: "100%", height: 190, objectFit: "cover" }} />
+              <Box component="img" src={item.url} alt={item.title?.trim() || `Service package ${index + 1}`} title={item.title?.trim() || `Service package ${index + 1}`} loading="lazy" sx={{ display: "block", width: "100%", height: 190, objectFit: "cover" }} />
               {formatPrice(item.price) && <Typography component="span" sx={{ position: "absolute", bottom: 12, right: 12, maxWidth: "calc(100% - 24px)", px: 1.5, py: .75, borderRadius: 1.5, bgcolor: "background.paper", color: "text.primary", boxShadow: 2, typography: "body2", fontWeight: 700, overflowWrap: "anywhere", textAlign: "right", pointerEvents: "none" }}>{formatPrice(item.price)}</Typography>}
             </Box>}
             <Stack spacing={1.5} sx={{ p: 2.5, flex: 1, overflowWrap: "anywhere" }}>
@@ -240,7 +258,7 @@ export default function VendorProfilePage({serviceId,initialProfile,returnTo = n
     </Paper>
     {images.length > 5 && <Paper component="section" id="portfolio" sx={card}>
       <Stack direction="row" gap={1} alignItems="center" sx={{ mb: 2.5 }}><PhotoLibraryOutlinedIcon /><Typography component="h2" sx={{ ...sectionTitle, mb: 0 }}>Portfolio</Typography></Stack>
-      <Box sx={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 1.5 }}>{images.slice(5).map((image, index) => <ButtonBase key={image.id || index} aria-label={`View portfolio photo ${index + 6}`} onClick={() => setViewer({ kind: "portfolio", index: index + 5 })} sx={{ ...imageButton, borderRadius: 2, overflow: "hidden" }}><Box component="img" src={image.url} alt={image.caption || `${service.name} portfolio photo ${index + 6}`} loading="lazy" sx={{ display: "block", width: "100%", height: { xs: 140, sm: 220 }, objectFit: "cover" }} /></ButtonBase>)}</Box>
+      <Box sx={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 1.5 }}>{images.slice(5).map((image, index) => <ButtonBase key={image.id || index} aria-label={`View ${profileImageTitle(image, index + 5)}`} onClick={() => setViewer({ kind: "portfolio", index: index + 5 })} sx={{ ...imageButton, position: "relative", borderRadius: 2, overflow: "hidden" }}><Box component="img" src={image.url} alt={image.caption || profileImageTitle(image, index + 5)} title={profileImageTitle(image, index + 5)} loading="lazy" sx={{ display: "block", width: "100%", height: { xs: 140, sm: 220 }, objectFit: "cover" }} /><Typography component="span" variant="body2" sx={imageTitleStyle}>{profileImageTitle(image, index + 5)}</Typography></ButtonBase>)}</Box>
     </Paper>}
     </Stack>
     <Paper component="aside" aria-label="Vendor details and sharing" sx={{

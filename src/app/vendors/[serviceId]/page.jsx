@@ -3,6 +3,7 @@ import { safeVendorSearchUrl } from "../../../lib/vendorSearchState";
 import { notFound, permanentRedirect } from "next/navigation";
 import PageFrame from "../../../components/PageFrame";
 import VendorProfilePage from "../../../views/VendorProfilePage";
+import VendorProfilePageV2 from "../../../views/VendorProfilePageV2";
 const base = (process.env.API_BASE_URL || process.env.NEXT_PUBLIC_API_BASE_URL || (process.env.NODE_ENV === "development" ? "http://localhost:8000" : "")).trim().replace(/\/+$/, "").replace(/\/api$/, "");
 const publicProfile = async id => {
   if (!validServiceReference(id) || !base) return null;
@@ -35,5 +36,6 @@ export default async function Page({params, searchParams}){
     permanentRedirect(vendorProfilePath(s) + (preserved.size ? `?${preserved}` : ""));
   }
   const schema={"@context":"https://schema.org","@type":"Service",name:s.name,description:s.description,url:"https://eezevent.com"+vendorProfilePath(s),serviceType:s.type_name||s.type,provider:{"@type":"Organization",name:b.business_name||s.name}};
-  return <PageFrame contentSx={{ pt: { xs: 2, md: 3 } }}>{!s.is_draft && <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}}/>}<VendorProfilePage initialProfile={profile} serviceId={String(s.service_id)} returnTo={returnTo} initialInquiry={query?.inquiry === "1"} initialInquiryEvent={/^\d+$/.test(query?.inquiryEvent || "") ? query.inquiryEvent : ""}/></PageFrame>;
+  const ProfileView = query?.profileVersion === "1" ? VendorProfilePage : VendorProfilePageV2;
+  return <PageFrame contentSx={{ pt: { xs: 2, md: 3 } }}>{!s.is_draft && s.status !== "inactive" && <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}}/>}<ProfileView initialProfile={profile} serviceId={String(s.service_id)} returnTo={returnTo} initialInquiry={query?.inquiry === "1"} initialInquiryEvent={/^\d+$/.test(query?.inquiryEvent || "") ? query.inquiryEvent : ""}/></PageFrame>;
 }
