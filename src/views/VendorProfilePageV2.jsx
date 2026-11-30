@@ -178,7 +178,7 @@ export default function VendorProfilePageV2({serviceId,initialProfile,returnTo =
         <Typography component="span" variant="body2" sx={imageTitleStyle}>{profileImageTitle(image, index)}</Typography>
 
       </ButtonBase>)}
-      {images.length > 1 && <Button size="small" variant="contained" startIcon={<PhotoLibraryOutlinedIcon />} onClick={() => setViewer({ kind: "portfolio", index: 0 })} sx={{ position: "absolute", bottom: 12, right: 12, zIndex: 1, bgcolor: "background.paper", color: "text.primary", boxShadow: 2, "&:hover": { bgcolor: "background.paper", boxShadow: 4 }, "&.Mui-focusVisible": { outline: "3px solid", outlineColor: "primary.main" } }}>View all {images.length} photos</Button>}
+      {images.length > 1 && <Button size="small" variant="contained" startIcon={<PhotoLibraryOutlinedIcon />} onClick={() => setViewer({ kind: "portfolio", index: 0 })} sx={{ position: "absolute", bottom: 12, right: 12, zIndex: 1, bgcolor: "background.paper", backgroundImage: "none", color: "text.primary", border: "1px solid", borderColor: "divider", boxShadow: 2, "&:hover": { bgcolor: "background.paper", backgroundImage: "none", boxShadow: 4 }, "&.Mui-focusVisible": { outline: "3px solid", outlineColor: "primary.main" } }}>View all {images.length} photos</Button>}
     </Box>}
     {inquiriesUnavailable && <Alert severity="info">
       <Typography fontWeight={700}>In-app inquiries unavailable</Typography>
