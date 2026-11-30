@@ -8,7 +8,7 @@ import { buildProfileImages, profileImageTitle } from "../lib/vendorProfileImage
 import { formatContactPhone } from "../lib/contactPhone";
 import { vendorSocialLinks } from "../lib/vendorSocialLinks";
 import InstagramIcon from "@mui/icons-material/Instagram";
-import LanguageRoundedIcon from "@mui/icons-material/LanguageRounded";
+import FacebookIcon from "@mui/icons-material/Facebook";
 import XIcon from "@mui/icons-material/X";
 import LinkedInIcon from "@mui/icons-material/LinkedIn";
 import { formatPrice } from "../lib/formatPrice";
@@ -128,7 +128,7 @@ export default function VendorProfilePageV2({serviceId,initialProfile,returnTo =
   const business = profile?.business || {};
   const businessAddress = [business.street, business.city, business.state, business.zip].filter(Boolean).join(", ");
   const socialLinks = vendorSocialLinks(service);
-  const socialIcons = { instagram: InstagramIcon, facebook: LanguageRoundedIcon, twitter: XIcon, linkedin: LinkedInIcon };
+  const socialIcons = { instagram: InstagramIcon, facebook: FacebookIcon, twitter: XIcon, linkedin: LinkedInIcon };
   const hasBusinessContact = socialLinks.length > 0 || Boolean(business.business_name || business.contact_name || business.phone || business.email || businessAddress);
   const location = [service.service_city || business.city, service.service_state || business.state].filter(Boolean).join(", ");
   const card = { p: { xs: 2, md: 3 }, border: "var(--eez-border-5)", background: "var(--eez-surface-16)", borderRadius: 3, boxShadow: "none" };
@@ -172,14 +172,14 @@ export default function VendorProfilePageV2({serviceId,initialProfile,returnTo =
         </Stack>
       </Stack>
     </Box>
-    {images.length > 0 && <Box component="section" aria-label="Vendor portfolio" sx={{ display: "grid", gridTemplateColumns: images.length > 1 ? { xs: "repeat(4, minmax(0, 1fr))", md: images.length === 4 ? "1fr 1fr" : images.length < 5 ? "2fr 1fr" : "2fr 1fr 1fr" } : "1fr", gap: 1.5, borderRadius: 3, overflow: "hidden" }}>
+    {images.length > 0 && <Box component="section" aria-label="Vendor portfolio" sx={{ position: "relative", display: "grid", gridTemplateColumns: images.length > 1 ? { xs: "repeat(4, minmax(0, 1fr))", md: images.length === 4 ? "1fr 1fr" : images.length < 5 ? "2fr 1fr" : "2fr 1fr 1fr" } : "1fr", gap: 1.5, borderRadius: 3, overflow: "hidden" }}>
       {images.slice(0, 5).map((image, index) => <ButtonBase aria-label={`View ${profileImageTitle(image, index)}`} onClick={() => setViewer({ kind: "portfolio", index })} key={image.id || index} sx={{ ...imageButton, position: "relative", gridColumn: index === 0 ? { xs: "1 / -1", md: images.length > 1 ? "1" : "1 / -1" } : "auto", gridRow: index === 0 ? { md: images.length === 3 || images.length >= 5 ? "span 2" : "auto" } : "auto", minWidth: 0 }}>
         <Box component="img" src={image.url} alt={image.caption || profileImageTitle(image, index)} title={profileImageTitle(image, index)} loading={index === 0 ? "eager" : "lazy"} sx={{ display: "block", width: "100%", height: index === 0 ? { xs: 260, md: images.length === 4 ? 174 : 360 } : { xs: 88, md: images.length > 2 ? 174 : 360 }, objectFit: "cover" }} />
         <Typography component="span" variant="body2" sx={imageTitleStyle}>{profileImageTitle(image, index)}</Typography>
 
       </ButtonBase>)}
+      {images.length > 1 && <Button size="small" variant="contained" startIcon={<PhotoLibraryOutlinedIcon />} onClick={() => setViewer({ kind: "portfolio", index: 0 })} sx={{ position: "absolute", bottom: 12, right: 12, zIndex: 1, bgcolor: "background.paper", color: "text.primary", boxShadow: 2, "&:hover": { bgcolor: "background.paper", boxShadow: 4 }, "&.Mui-focusVisible": { outline: "3px solid", outlineColor: "primary.main" } }}>View all {images.length} photos</Button>}
     </Box>}
-    {images.length > 1 && <Button size="small" startIcon={<PhotoLibraryOutlinedIcon />} onClick={() => setViewer({ kind: "portfolio", index: 0 })} sx={{ alignSelf: "flex-end" }}>View all {images.length} photos</Button>}
     {inquiriesUnavailable && <Alert severity="info">
       <Typography fontWeight={700}>In-app inquiries unavailable</Typography>
       <Typography variant="body2">This vendor does not currently have an active EezEvent subscription, so they can’t receive inquiries in the app.</Typography>
@@ -197,10 +197,10 @@ export default function VendorProfilePageV2({serviceId,initialProfile,returnTo =
     </Paper>
     <Paper sx={{ ...card, p: { xs: 2, md: 3 } }}><Stack direction="column" justifyContent="space-between" alignItems="stretch" gap={2}><Box><Typography variant="body2" color="text.secondary">{priceLabel}</Typography><Typography component="h2" variant="h5" fontWeight={700}>{priceText}</Typography></Box>{canInquire && (isAuthenticated ? <Button variant="contained" startIcon={<SendRoundedIcon />} onClick={() => setInquiryOpen(true)}>Send an inquiry</Button> : <Button component={RouterLink} to={`/login?account=client&next=${encodeURIComponent(inquiryPath)}`} variant="contained">Log in to inquire</Button>)}{canInquire && isAuthenticated && <Typography variant="caption" color="text.secondary">Choose an event and share your requirements.</Typography>}{canInquire && !isAuthenticated && <Button component={RouterLink} to={`/register?next=${encodeURIComponent(inquiryPath)}`} variant="outlined">Create an account</Button>}</Stack></Paper>
     </Box>
-    {catalog.length > 0 && <Paper component="section" id="services" sx={card}><Typography component="h2" sx={sectionTitle}>Service packages & catalog</Typography>
+    {catalog.length > 0 && <Paper component="section" id="services" sx={card}><Typography component="h2" sx={sectionTitle}>Packages Offered</Typography>
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, minmax(0, 1fr))", md: "repeat(3, minmax(0, 1fr))", lg: "repeat(4, minmax(0, 1fr))" }, gap: 2 }}>
         {catalog.map((item, index) => <Paper key={item.id || index} sx={{ backgroundColor: "var(--eez-surface-17)", border: "var(--eez-border-7)", boxShadow: "none", borderRadius: 2, overflow: "hidden", breakInside: "avoid" }}>
-          <ButtonBase onClick={() => setViewer({ kind: "catalog", index })} aria-label={`View ${item.title?.trim() || `service package ${index + 1}`}`} sx={{ ...imageButton, height: "100%", display: "flex", flexDirection: "column", alignItems: "stretch", justifyContent: "flex-start" }}>
+          <ButtonBase onClick={() => setViewer({ kind: "catalog", index })} aria-label={`View ${item.title?.trim() || `service package ${index + 1}`}`} sx={{ ...imageButton, height: "100%", display: "flex", flexDirection: "column", alignItems: "stretch", justifyContent: "flex-start", cursor: "pointer", "&:hover": { backgroundColor: "action.hover" }, "&.Mui-focusVisible": { outline: "3px solid", outlineColor: "primary.main", outlineOffset: -3 } }}>
             {item.url && <Box sx={{ position: "relative", width: "100%" }}>
               <Box component="img" src={item.url} alt={item.title?.trim() || `Service package ${index + 1}`} title={item.title?.trim() || `Service package ${index + 1}`} loading="lazy" sx={{ display: "block", width: "100%", height: 190, objectFit: "cover" }} />
               {formatPrice(item.price) && <Typography component="span" sx={{ position: "absolute", bottom: 12, right: 12, maxWidth: "calc(100% - 24px)", px: 1.5, py: .75, borderRadius: 1.5, bgcolor: "background.paper", color: "text.primary", boxShadow: 2, typography: "body2", fontWeight: 700, overflowWrap: "anywhere", textAlign: "right", pointerEvents: "none" }}>{formatPrice(item.price)}</Typography>}
@@ -209,7 +209,6 @@ export default function VendorProfilePageV2({serviceId,initialProfile,returnTo =
               <Typography component="h3" sx={{ fontSize: 18, fontWeight: 700, lineHeight: 1.3 }}>{item.title?.trim() || `Service package ${index + 1}`}</Typography>
               {(!item.url || !formatPrice(item.price)) && <Typography sx={{ fontWeight: 700, color: "var(--eez-ink-3)" }}>{formatPrice(item.price) || "Contact vendor for pricing"}</Typography>}
               {item.notes?.trim() && <Typography color="text.secondary" sx={{ whiteSpace: "pre-wrap", lineHeight: 1.6 }}>{item.notes.trim()}</Typography>}
-              <Typography sx={{ color: "var(--eez-ink-4)", fontWeight: 700, pt: 1 }}>View details →</Typography>
             </Stack>
           </ButtonBase>
         </Paper>)}
@@ -261,7 +260,8 @@ export default function VendorProfilePageV2({serviceId,initialProfile,returnTo =
         <Stack direction="row" flexWrap="wrap" gap={1}>
           {socialLinks.map(({ key, label, href }) => {
             const Icon = socialIcons[key];
-            return <Button key={key} component="a" href={href} target="_blank" rel="noopener noreferrer" variant="outlined" color="secondary" size="small" startIcon={<Icon fontSize="small" />} aria-label={`${label} (opens in a new tab)`}>{label}</Button>;
+            const displayLabel = key === "facebook" ? "Facebook" : label;
+            return <Button key={key} component="a" href={href} target="_blank" rel="noopener noreferrer" variant="outlined" color="secondary" size="small" startIcon={<Icon fontSize="small" />} aria-label={`${displayLabel} (opens in a new tab)`}>{displayLabel}</Button>;
           })}
         </Stack>
       </Box>}
