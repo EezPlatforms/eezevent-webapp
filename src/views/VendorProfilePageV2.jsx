@@ -15,9 +15,8 @@ import { formatPrice } from "../lib/formatPrice";
 import { useEffect, useState } from "react";
 
 
-import { Alert, Avatar, Box, Button, ButtonBase, Chip, CircularProgress, Divider, Link, Paper, Rating, Stack, Typography } from "@mui/material";
+import { Alert, Avatar, Box, Button, ButtonBase, Chip, CircularProgress, GlobalStyles, Link, Paper, Rating, Stack, Typography } from "@mui/material";
 import ShareRoundedIcon from "@mui/icons-material/ShareRounded";
-import PersonOutlineRoundedIcon from "@mui/icons-material/PersonOutlineRounded";
 import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
 import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
 import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
@@ -147,6 +146,7 @@ export default function VendorProfilePageV2({serviceId,initialProfile,returnTo =
   if (error) return <Alert severity="error">{error}</Alert>;
   return <Stack spacing={{ xs: 2, md: 2.5 }} sx={{ minWidth: 0, "& [id]": { scrollMarginTop: 108 }, "@media print": { "& section": { breakInside: "auto" }, "& button": { breakInside: "avoid" } }, pb: canInquire ? { xs: 12, md: 0 } : 0 }}>
 
+    <GlobalStyles styles={{ "@media print": { ".MuiAppBar-root": { position: "static !important", boxShadow: "none !important" } } }} />
     <Box component="header">
       <Stack direction="row" gap={1.5} flexWrap="wrap" alignItems="center" sx={{ mb: 1 }}>
         {returnTo && <Button component={RouterLink} to={returnTo} scroll={false} size="small" startIcon={<ArrowBackRoundedIcon />} sx={{ color: "text.secondary", px: 0, py: .5 }}>Explore vendors</Button>}
@@ -194,11 +194,11 @@ export default function VendorProfilePageV2({serviceId,initialProfile,returnTo =
     <Paper component="section" id="about" sx={card}><Typography component="h2" sx={sectionTitle}>About this service</Typography><Typography color="text.secondary" sx={{ lineHeight: 1.85, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{service.description || "The vendor hasn’t added a description yet."}</Typography>
 
     </Paper>
-    <Paper sx={{ ...card, p: { xs: 2, md: 3 } }}><Stack direction="column" justifyContent="space-between" alignItems="stretch" gap={2}><Box><Typography variant="body2" color="text.secondary">{priceLabel}</Typography><Typography component="h2" variant="h5" fontWeight={700}>{priceText}</Typography></Box>{canInquire && (isAuthenticated ? <Button variant="contained" startIcon={<SendRoundedIcon />} onClick={() => setInquiryOpen(true)}>Request a quote</Button> : <Button component={RouterLink} to={`/login?account=client&next=${encodeURIComponent(inquiryPath)}`} variant="contained">Log in to inquire</Button>)}</Stack></Paper>
+    <Paper sx={{ ...card, p: { xs: 2, md: 3 } }}><Stack direction="column" justifyContent="space-between" alignItems="stretch" gap={2}><Box><Typography variant="body2" color="text.secondary">{priceLabel}</Typography><Typography component="h2" variant="h5" fontWeight={700}>{priceText}</Typography></Box>{canInquire && (isAuthenticated ? <Button variant="contained" startIcon={<SendRoundedIcon />} onClick={() => setInquiryOpen(true)}>Request a quote</Button> : <Button component={RouterLink} to={`/login?account=client&next=${encodeURIComponent(inquiryPath)}`} variant="contained">Log in to inquire</Button>)}{canInquire && !isAuthenticated && <Button component={RouterLink} to={`/register?next=${encodeURIComponent(inquiryPath)}`} variant="outlined">Create an account</Button>}</Stack></Paper>
     </Box>
     {catalog.length > 0 && <Paper component="section" id="services" sx={card}><Typography component="h2" sx={sectionTitle}>Service packages & catalog</Typography>
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, minmax(0, 1fr))", md: "repeat(3, minmax(0, 1fr))", lg: "repeat(4, minmax(0, 1fr))" }, gap: 2 }}>
-        {catalog.map((item, index) => <Paper key={item.id || index} sx={{ backgroundColor: "var(--eez-surface-17)", border: "var(--eez-border-7)", boxShadow: "none", borderRadius: 2, overflow: "hidden" }}>
+        {catalog.map((item, index) => <Paper key={item.id || index} sx={{ backgroundColor: "var(--eez-surface-17)", border: "var(--eez-border-7)", boxShadow: "none", borderRadius: 2, overflow: "hidden", breakInside: "avoid" }}>
           <ButtonBase onClick={() => setViewer({ kind: "catalog", index })} aria-label={`View ${item.title?.trim() || `service package ${index + 1}`}`} sx={{ ...imageButton, height: "100%", display: "flex", flexDirection: "column", alignItems: "stretch", justifyContent: "flex-start" }}>
             {item.url && <Box sx={{ position: "relative", width: "100%" }}>
               <Box component="img" src={item.url} alt={item.title?.trim() || `Service package ${index + 1}`} title={item.title?.trim() || `Service package ${index + 1}`} loading="lazy" sx={{ display: "block", width: "100%", height: 190, objectFit: "cover" }} />
@@ -232,10 +232,10 @@ export default function VendorProfilePageV2({serviceId,initialProfile,returnTo =
       <Typography component="h2" id="business-information-title" sx={{ ...sectionTitle, fontSize: { xs: 20, md: 22 }, mb: 1.5 }}>About the business</Typography>
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" }, columnGap: 3, rowGap: 1.5, overflowWrap: "anywhere", "& .MuiLink-root": { typography: "body2", py: .25, color: "var(--eez-ink-3)", "&:hover": { color: "var(--eez-ink-4)" } } }}>
         {(business.contact_name || business.business_name) && <Stack direction="row" spacing={1} alignItems="flex-start">
-          <PersonOutlineRoundedIcon fontSize="small" sx={{ color: "text.secondary", mt: .25 }} />
+          <Avatar sx={{ width: 48, height: 48, bgcolor: "primary.main" }}>{(business.business_name || business.contact_name || "B").slice(0, 1).toUpperCase()}</Avatar>
           <Box sx={{ minWidth: 0 }}>
-            <Typography variant="body2" fontWeight={700}>{business.contact_name || business.business_name}</Typography>
-            {business.contact_name && business.business_name && business.contact_name !== business.business_name && <Typography variant="body2" color="text.secondary">{business.business_name}</Typography>}
+            <Typography variant="body2" fontWeight={700}>{business.business_name || business.contact_name}</Typography>
+            {business.contact_name && business.business_name && business.contact_name !== business.business_name && <Typography variant="body2" color="text.secondary">{business.contact_name}</Typography>}
           </Box>
         </Stack>}
         {business.phone && <Stack direction="row" spacing={1} alignItems="flex-start">
