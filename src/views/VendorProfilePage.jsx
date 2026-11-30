@@ -133,7 +133,7 @@ export default function VendorProfilePage({serviceId,initialProfile,returnTo = n
     ? catalog.map((item, index) => ({ ...item, title: item.title?.trim() || `Service package ${index + 1}`, package: true }))
     : images.map((image, index) => ({ ...image, title: profileImageTitle(image, index) }));
   const imageButton = { display: "block", width: "100%", textAlign: "left", "&:focus-visible": { outline: "3px solid #b8c1ff", outlineOffset: -3 }, "&:hover img": { opacity: .85 } };
-  const imageTitleStyle = { position: "absolute", bottom: 0, left: 0, right: 0, px: 2, pt: 3, pb: 1.5, color: "common.white", background: "linear-gradient(transparent, rgba(0,0,0,.85))", fontWeight: 600, overflowWrap: "anywhere", pointerEvents: "none" };
+  const imageTitleStyle = { display: { xs: "none", md: "block" }, position: "absolute", bottom: 0, left: 0, right: 0, px: 2, pt: 3, pb: 1.5, color: "common.white", background: "linear-gradient(transparent, rgba(0,0,0,.85))", fontWeight: 600, overflowWrap: "anywhere", pointerEvents: "none" };
   const hasRating = reviewCount > 0 && average != null;
 
   if (loading) return <Stack alignItems="center" sx={{ py: 10 }}><CircularProgress /></Stack>;
