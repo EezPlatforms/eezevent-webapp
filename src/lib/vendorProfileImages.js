@@ -7,3 +7,6 @@ export const buildProfileImages = (service, portfolio = []) => {
     ...portfolio.filter(image => image.url !== mainUrl),
   ];
 };
+
+export const profileImageTitle = (image, index) =>
+  image.title?.trim() || image.caption?.trim() || `Portfolio photo ${index + 1}`;
