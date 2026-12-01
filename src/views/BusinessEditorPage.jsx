@@ -1,7 +1,7 @@
 "use client";
 import LogoUpload from "../components/LogoUpload";
 import { useEffect, useState } from 'react';
-import { Accordion, AccordionDetails, AccordionSummary, Alert, Box, Button, Chip, CircularProgress, Paper, Stack, TextField, Typography } from '@mui/material';
+import { Accordion, AccordionDetails, AccordionSummary, Alert, Avatar, Box, Button, Chip, CircularProgress, Paper, Stack, TextField, Typography } from '@mui/material';
 import { fetchAdminBusinesses, fetchAdminServices, saveAdminBusiness, setAdminBusinessActive, sendBusinessContactCode, verifyBusinessContactCode } from '../lib/api';
 import { RouterLink, useNavigate } from '../lib/navigation';
 import { AdminHeading, AdminSection, AdminSaveBar, adminGridSx, adminPanelSx } from '../components/BusinessAdminLayout';
@@ -43,14 +43,33 @@ export default function BusinessEditorPage({ businessId, editing = false }) {
     </AdminHeading>
     {error && <Alert severity="error">{error}</Alert>}{message && <Alert severity="success">{message}</Alert>}
     {!form && !error && <CircularProgress aria-label="Loading business" />}
-    {business && !isEditing && <AdminSection title="Business profile" icon={BusinessOutlinedIcon} action={business.status === 'active' ? <Button component={RouterLink} to={`/business-admin/${businessId}/edit`} variant="outlined" size="small" sx={{ flexShrink: 0 }}>Edit business</Button> : null}>
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' }, gap: 3 }}>
-        <Stack spacing={1}><Typography variant="body2" color="text.secondary">Contact details</Typography><Typography fontWeight={600}>{business.contact_name}</Typography><Typography sx={{ overflowWrap: 'anywhere' }}>{business.email}</Typography><Typography>{business.phone}</Typography></Stack>
-        <Stack spacing={1}><Typography variant="body2" color="text.secondary">Business address</Typography><Typography>{[business.street, business.street2].filter(Boolean).join(', ')}</Typography><Typography>{[business.city, business.state, business.zip].filter(Boolean).join(', ')}</Typography></Stack>
-        {description ? <Box sx={{ gridColumn: '1 / -1' }}><Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>About this business</Typography><Typography sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{description}</Typography></Box> : null}
+    {business && !isEditing && <Paper component="section" elevation={0} sx={{ ...adminPanelSx, p: { xs: 2, md: 2.5 } }}>
+      <Stack direction={{ xs: 'column', sm: 'row' }} gap={2} alignItems={{ xs: 'stretch', sm: 'center' }} justifyContent="space-between" sx={{ mb: 2 }}>
+        <Stack direction="row" spacing={1.5} alignItems="center" sx={{ minWidth: 0 }}>
+          <Avatar variant="rounded" src={business.logo_url || undefined} alt={`${business.business_name} logo`} imgProps={{ style: { objectFit: 'contain' } }} sx={{ width: 64, height: 64, flexShrink: 0, bgcolor: 'background.paper', color: 'text.secondary', border: '2px solid', borderColor: business.logo_url ? 'common.white' : 'divider', borderRadius: 2 }}><BusinessOutlinedIcon /></Avatar>
+          <Box sx={{ minWidth: 0 }}>
+            <Typography component="h2" variant="subtitle1" fontWeight={700}>Business profile</Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>{business.business_name}</Typography>
+          </Box>
+        </Stack>
+        {business.status === 'active' && <Button component={RouterLink} to={`/business-admin/${businessId}/edit`} variant="outlined" size="small" sx={{ flexShrink: 0, alignSelf: { xs: 'flex-start', sm: 'center' } }}>Edit business & logo</Button>}
+      </Stack>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' }, gap: 2, pt: 2, borderTop: 1, borderColor: 'divider', '& .MuiTypography-root': { overflowWrap: 'anywhere' } }}>
+        <Stack spacing={.5} sx={{ minWidth: 0 }}>
+          <Typography variant="caption" color="text.secondary" fontWeight={700}>Contact details</Typography>
+          <Typography variant="body2" fontWeight={600}>{business.contact_name}</Typography>
+          <Typography variant="body2">{business.email}</Typography>
+          <Typography variant="body2">{business.phone}</Typography>
+        </Stack>
+        <Stack spacing={.5} sx={{ minWidth: 0 }}>
+          <Typography variant="caption" color="text.secondary" fontWeight={700}>Business address</Typography>
+          <Typography variant="body2">{[business.street, business.street2].filter(Boolean).join(', ')}</Typography>
+          <Typography variant="body2">{[business.city, business.state, business.zip].filter(Boolean).join(', ')}</Typography>
+        </Stack>
+        {description && <Box sx={{ gridColumn: '1 / -1', minWidth: 0 }}><Typography variant="caption" color="text.secondary" fontWeight={700}>About this business</Typography><Typography variant="body2" sx={{ mt: .5, whiteSpace: 'pre-wrap' }}>{description}</Typography></Box>}
       </Box>
-    </AdminSection>}
-    {form && <LogoUpload kind="business" id={isNew ? null : businessId} disabled={busy} onBusyChange={setLogoBusy} />}
+    </Paper>}
+    {form && isEditing && <LogoUpload kind="business" id={isNew ? null : businessId} disabled={busy} onBusyChange={setLogoBusy} />}
     {form && isEditing && <Stack component="form" spacing={3} onSubmit={e => { e.preventDefault(); if (logoBusy) return; run(async () => {
       const payload = Object.fromEntries(fields.map(([key]) => [key, form[key] || '']));
       payload.latitude = business?.latitude ?? null; payload.longitude = business?.longitude ?? null;
