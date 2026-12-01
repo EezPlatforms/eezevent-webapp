@@ -1,4 +1,5 @@
 "use client";
+import LogoUpload from "../components/LogoUpload";
 import { useEffect, useState } from 'react';
 import { Accordion, AccordionDetails, AccordionSummary, Alert, Box, Button, Chip, CircularProgress, Paper, Stack, TextField, Typography } from '@mui/material';
 import { fetchAdminBusinesses, fetchAdminServices, saveAdminBusiness, setAdminBusinessActive, sendBusinessContactCode, verifyBusinessContactCode } from '../lib/api';
@@ -20,6 +21,7 @@ export default function BusinessEditorPage({ businessId, editing = false }) {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [logoBusy, setLogoBusy] = useState(false);
   const [code, setCode] = useState('');
   const isEditing = isNew || editing;
   useEffect(() => {
@@ -48,7 +50,8 @@ export default function BusinessEditorPage({ businessId, editing = false }) {
         {description ? <Box sx={{ gridColumn: '1 / -1' }}><Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>About this business</Typography><Typography sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{description}</Typography></Box> : null}
       </Box>
     </AdminSection>}
-    {form && isEditing && <Stack component="form" spacing={3} onSubmit={e => { e.preventDefault(); run(async () => {
+    {form && <LogoUpload kind="business" id={isNew ? null : businessId} disabled={busy} onBusyChange={setLogoBusy} />}
+    {form && isEditing && <Stack component="form" spacing={3} onSubmit={e => { e.preventDefault(); if (logoBusy) return; run(async () => {
       const payload = Object.fromEntries(fields.map(([key]) => [key, form[key] || '']));
       payload.latitude = business?.latitude ?? null; payload.longitude = business?.longitude ?? null;
       const saved = await saveAdminBusiness(isNew ? null : businessId, payload);
@@ -64,7 +67,7 @@ export default function BusinessEditorPage({ businessId, editing = false }) {
         <Box sx={adminGridSx}>{group.keys.map(key => <TextField key={key} fullWidth sx={['business_name', 'description', 'street', 'street2'].includes(key) ? { gridColumn: '1 / -1' } : {}} label={fields.find(([k]) => k === key)[1]} value={form[key] || ''} required={!['street2', 'description'].includes(key)} type={key === 'email' ? 'email' : key === 'phone' ? 'tel' : 'text'} multiline={key === 'description'} minRows={key === 'description' ? 2 : undefined} inputProps={key === 'description' ? { maxLength: 255 } : {}} helperText={key === 'description' ? `Optional · ${(form.description || '').length}/255 characters` : key === 'email' ? 'Save email changes before requesting a verification code.' : undefined} onChange={e => setForm(current => ({ ...current, [key]: e.target.value }))} disabled={busy || business?.status === 'inactive'} />)}</Box>
       </AdminSection>)}
       </Box>
-      <AdminSaveBar busy={busy} disabled={business?.status === 'inactive'} label={isNew ? 'Create business' : 'Save business'} cancelTo={isNew ? '/business-admin' : `/business-admin/${businessId}`} />
+      <AdminSaveBar busy={busy || logoBusy} disabled={business?.status === 'inactive'} label={isNew ? 'Create business' : 'Save business'} cancelTo={isNew ? '/business-admin' : `/business-admin/${businessId}`} />
     </Stack>}
     {business && !isEditing && <>
       <AdminSection title="Services" subtitle="Manage the offerings clients see on your storefront." icon={BusinessOutlinedIcon} action={business.status === 'active' ? <Button component={RouterLink} to={`/business-admin/${businessId}/services/new`} startIcon={<AddRoundedIcon />} variant="outlined" size="small">Add service</Button> : null}>{services.length === 0 ? <Typography color="text.secondary">Add your first service to build your public profile.</Typography> : <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(3, minmax(0, 1fr))' }, gap: 2.5 }}>{services.map(service => <BusinessServiceCard key={service.service_id} service={service} businessId={businessId} />)}</Box>}</AdminSection>
