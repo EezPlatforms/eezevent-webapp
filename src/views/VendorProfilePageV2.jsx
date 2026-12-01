@@ -1,4 +1,5 @@
 "use client";
+import VendorProfileLogo from "../components/VendorProfileLogo";
 import { vendorProfilePath } from "../lib/vendorProfilePath";
 import { useAuth } from "../lib/auth";
 import SendRoundedIcon from "@mui/icons-material/SendRounded";
@@ -156,9 +157,12 @@ export default function VendorProfilePageV2({serviceId,initialProfile,returnTo =
       </Stack>
       <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" alignItems={{ xs: "stretch", md: "center" }} gap={1.5}>
         <Box sx={{ minWidth: 0 }}>
-          <Typography component="h1" variant="h4" sx={{ fontSize: { xs: 28, sm: 32, md: 36 }, lineHeight: 1.2, letterSpacing: "-.03em", mb: .75, overflowWrap: "anywhere" }}>{service.name}</Typography>
+          <Stack direction="row" alignItems="center" gap={1.5} sx={{ mb: 1 }}>
+            <VendorProfileLogo src={service.logo_url || business.logo_url} name={service.name || business.business_name} />
+            <Typography component="h1" variant="h4" sx={{ minWidth: 0, fontSize: { xs: 28, sm: 32, md: 36 }, lineHeight: 1.2, letterSpacing: "-.03em", overflowWrap: "anywhere" }}>{service.name}</Typography>
+          </Stack>
           <Stack direction="row" columnGap={2} rowGap={.5} flexWrap="wrap" alignItems="center" sx={{ color: "text.secondary" }}>
-            {business.business_name && <Stack direction="row" alignItems="center" gap={1}><Avatar sx={{ width: 36, height: 36, bgcolor: "primary.main" }}>{business.business_name.slice(0, 1).toUpperCase()}</Avatar><Typography variant="body2" fontWeight={700}>{business.business_name}</Typography></Stack>}
+            {business.business_name && <Stack direction="row" alignItems="center" gap={1}>{!service.logo_url && !business.logo_url && <Avatar sx={{ width: 36, height: 36, bgcolor: "primary.main" }}>{business.business_name.slice(0, 1).toUpperCase()}</Avatar>}<Typography variant="body2" fontWeight={700}>{business.business_name}</Typography></Stack>}
             {location && <Stack direction="row" gap={0.5} alignItems="center"><LocationOnOutlinedIcon fontSize="small" /><Typography variant="body2">{location}</Typography></Stack>}
             <Typography variant="body2" component="a" href="#reviews" sx={{ color: "inherit", textUnderlineOffset: 4 }}>{hasRating ? `★ ${Number(average).toFixed(1)} · ${reviewCount} reviews` : "No reviews yet"}</Typography>
           </Stack>
@@ -236,7 +240,7 @@ export default function VendorProfilePageV2({serviceId,initialProfile,returnTo =
       <Typography component="h2" id="business-information-title" sx={{ ...sectionTitle, fontSize: { xs: 20, md: 22 }, mb: 1.5 }}>About the business</Typography>
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" }, columnGap: 3, rowGap: 1.5, overflowWrap: "anywhere", "& .MuiLink-root": { typography: "body2", py: .25, color: "var(--eez-ink-3)", "&:hover": { color: "var(--eez-ink-4)" } } }}>
         {(business.contact_name || business.business_name) && <Stack direction="row" spacing={1} alignItems="flex-start">
-          <Avatar sx={{ width: 48, height: 48, bgcolor: "primary.main" }}>{(business.business_name || business.contact_name || "B").slice(0, 1).toUpperCase()}</Avatar>
+          <Avatar variant={business.logo_url || service.logo_url ? "rounded" : "circular"} src={business.logo_url || service.logo_url || undefined} alt={`${business.business_name || service.name} logo`} imgProps={{ style: { objectFit: "contain" } }} sx={{ width: 48, height: 48, border: business.logo_url || service.logo_url ? "2px solid" : "none", borderColor: "common.white", bgcolor: business.logo_url || service.logo_url ? "background.paper" : "primary.main" }}>{(business.business_name || business.contact_name || "B").slice(0, 1).toUpperCase()}</Avatar>
           <Box sx={{ minWidth: 0 }}>
             <Typography variant="body2" fontWeight={700}>{business.business_name || business.contact_name}</Typography>
             {business.contact_name && business.business_name && business.contact_name !== business.business_name && <Typography variant="body2" color="text.secondary">{business.contact_name}</Typography>}

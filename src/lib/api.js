@@ -451,3 +451,11 @@ export const orderAdminCatalogItems = (serviceId, itemIds) => businessWrite(`/bu
 export const fetchAdminBusiness = id => requestJson(`/business/business/${id}`, { cache: 'no-store' });
 export const fetchServiceAreas = id => requestJson(`/business/service/${id}/service-areas`, { cache: 'no-store' });
 export const lookupServiceAreaZip = (zip, options = {}) => requestJson(`/api/v1/locations/zip/${encodeURIComponent(zip)}`, options);
+
+export const fetchEntityLogo = (kind, id) => requestJson(`/business/${kind}/${id}/logo`, { cache: 'no-store' });
+export const uploadEntityLogo = (kind, id, file) => {
+  const body = new FormData();
+  body.append('file', file);
+  return requestJson(`/business/${kind}/${id}/logo`, { method: 'POST', body });
+};
+export const deleteEntityLogo = (kind, id) => requestJson(`/business/${kind}/${id}/logo`, { method: 'DELETE' });
