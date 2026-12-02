@@ -1,4 +1,5 @@
 "use client";
+import LogoUpload from "../components/LogoUpload";
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Autocomplete, Box, Button, CircularProgress, Divider, FormControlLabel, MenuItem, Stack, Switch, Tab, Tabs, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import { fetchAdminBusiness, fetchServiceAreas, fetchAdminService, fetchServiceTypes, fetchServiceSpecialties, saveAdminService } from '../lib/api';
@@ -69,8 +70,13 @@ export default function ServiceEditorPage({ businessId, serviceId }) {
       } catch (err) { setError(err.message); } finally { setBusy(false); }
     }}>
       <Tabs value={tab} onChange={(_, value) => setTab(value)} aria-label="Service editing" variant="scrollable" scrollButtons="auto" textColor="inherit" sx={{ borderBottom: 1, borderColor: 'divider', '& .MuiTabs-indicator': { bgcolor: t => t.palette.mode === 'dark' ? t.palette.primary.light : t.palette.primary.main } }}>
-        {[['details', 'Service details'], ['location', 'Location'], ['social', 'Social profiles'], ['visibility', 'Visibility'], ['images', 'Images'], ['catalog', 'Catalog']].map(([value, label]) => <Tab disabled={mediaBusy} key={value} value={value} label={label} id={`service-tab-${value}`} aria-controls={`service-panel-${value}`} />)}
+        {[['details', 'Service details'], ['logo', 'Service logo'], ['location', 'Location'], ['social', 'Social profiles'], ['visibility', 'Visibility'], ['images', 'Images'], ['catalog', 'Catalog']].map(([value, label]) => <Tab disabled={mediaBusy} key={value} value={value} label={label} id={`service-tab-${value}`} aria-controls={`service-panel-${value}`} />)}
       </Tabs>
+      <Box role="tabpanel" id="service-panel-logo" aria-labelledby="service-tab-logo" hidden={tab !== 'logo'}>
+        <AdminSection title="Service logo" subtitle="Give this service its own identity on your public profile.">
+          <LogoUpload kind="service" id={isNew ? null : serviceId} disabled={busy} onBusyChange={setMediaBusy} />
+        </AdminSection>
+      </Box>
       <Box role="tabpanel" id="service-panel-details" aria-labelledby="service-tab-details" hidden={tab !== 'details'}>
       <AdminSection title="Service details" subtitle="Choose your service type, then describe what you offer."><Box sx={adminGridSx}>
         <TextField fullWidth select required label="Service type" sx={{ gridColumn: '1 / -1' }} value={form.type || ''} disabled={busy} onChange={e => change('type', e.target.value)}>{Object.entries(types).map(([key, label]) => <MenuItem key={key} value={key}>{label}</MenuItem>)}</TextField>
