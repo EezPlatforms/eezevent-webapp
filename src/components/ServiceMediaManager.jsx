@@ -71,24 +71,24 @@ export default function ServiceMediaManager({ serviceId, catalog = false, onBusy
     if (catalog) await saveAdminCatalogItem(serviceId, editor.item?.id, draft);
     else await uploadAdminServiceImage(serviceId, draft.file, { main: editor.mode === 'main', caption: draft.caption });
     setEditor(null); setDraft(emptyDraft);
-  }, catalog ? 'Catalog item saved.' : 'Image saved.');
+  }, catalog ? 'Package saved.' : 'Image saved.');
   const remove = item => {
-    if (!window.confirm(catalog ? 'Delete this catalog item?' : 'Delete this service image?')) return;
-    run(() => catalog ? deleteAdminCatalogItem(serviceId, item.id) : deleteAdminServiceImage(serviceId, item.id), catalog ? 'Catalog item deleted.' : 'Image deleted.');
+    if (!window.confirm(catalog ? 'Delete this package?' : 'Delete this service image?')) return;
+    run(() => catalog ? deleteAdminCatalogItem(serviceId, item.id) : deleteAdminServiceImage(serviceId, item.id), catalog ? 'Package deleted.' : 'Image deleted.');
   };
   const move = (index, delta) => {
     const next = [...items];
     [next[index], next[index + delta]] = [next[index + delta], next[index]];
-    run(() => orderAdminCatalogItems(serviceId, next.map(item => item.id)), 'Catalog order updated.');
+    run(() => orderAdminCatalogItems(serviceId, next.map(item => item.id)), 'Package order updated.');
   };
   const gallery = items;
   const card = (item, index) => <Card key={item.id} component="article" elevation={0} sx={{ border: 'var(--eez-border-1)', borderRadius: 3, minWidth: 0 }}>
     <MediaPreview url={item.url} title={catalog ? item.title : item.caption} />
     <CardContent><Stack spacing={1.5}>
-      <Typography fontWeight={700} sx={{ overflowWrap: 'anywhere' }}>{catalog ? item.title || 'Untitled item' : item.caption || 'Service photo'}</Typography>
+      <Typography fontWeight={700} sx={{ overflowWrap: 'anywhere' }}>{catalog ? item.title || 'Untitled package' : item.caption || 'Service photo'}</Typography>
       {catalog && <><Typography>{formatPrice(item.price)}</Typography>{item.notes && <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{item.notes}</Typography>}</>}
       <Stack direction="row" gap={1} flexWrap="wrap">
-        {catalog ? <Button disabled={busy} onClick={() => open('catalog', item)}>Edit item</Button> : <Button disabled={busy} onClick={() => run(() => setAdminServiceMainImage(serviceId, item.id), 'Main image updated.')}>Use as main</Button>}
+        {catalog ? <Button disabled={busy} onClick={() => open('catalog', item)}>Edit package</Button> : <Button disabled={busy} onClick={() => run(() => setAdminServiceMainImage(serviceId, item.id), 'Main image updated.')}>Use as main</Button>}
         <Button color="error" disabled={busy} onClick={() => remove(item)}>Delete</Button>
       </Stack>
       {catalog && <Stack direction="row" spacing={1}><Button size="small" disabled={busy || index === 0} onClick={() => move(index, -1)} aria-label={`Move ${item.title || 'item'} earlier`}>Move earlier</Button><Button size="small" disabled={busy || index === items.length - 1} onClick={() => move(index, 1)} aria-label={`Move ${item.title || 'item'} later`}>Move later</Button></Stack>}
@@ -98,8 +98,8 @@ export default function ServiceMediaManager({ serviceId, catalog = false, onBusy
     <Typography variant="body2" color="text.secondary">Uploads and media changes save immediately. JPG, PNG, or WebP · Up to 5 MB per image.</Typography>
     {!editor && error && <Alert severity="error" action={<Button disabled={busy} onClick={() => run(refresh, 'Media refreshed.')}>Retry</Button>}>{error}</Alert>}
     {message && <Alert severity="success">{message}</Alert>}
-    {loading ? <CircularProgress aria-label="Loading service media" /> : catalog ? <AdminSection title="Catalog" subtitle="Showcase your offerings with photos, prices, and notes." action={<Button disabled={busy} variant="outlined" onClick={() => open('catalog')}>Add item</Button>}>
-      {items.length ? <Box sx={gridSx}>{items.map(card)}</Box> : <Typography color="text.secondary">No catalog items yet. Add an image and details to showcase your first offering.</Typography>}
+    {loading ? <CircularProgress aria-label="Loading service media" /> : catalog ? <AdminSection title="Packages" subtitle="Showcase your offerings with photos, prices, and notes." action={<Button disabled={busy} variant="outlined" onClick={() => open('catalog')}>Add package</Button>}>
+      {items.length ? <Box sx={gridSx}>{items.map(card)}</Box> : <Typography color="text.secondary">No packages yet. Add an image and details to showcase your first offering.</Typography>}
     </AdminSection> : <>
       <AdminSection title="Main image" subtitle="The photo shown on your service card and public profile." action={<Button disabled={busy} variant="outlined" onClick={() => open('main')}>{main ? 'Replace image' : 'Upload image'}</Button>}>
         {main ? <Box sx={{ maxWidth: 680, borderRadius: 2, overflow: 'hidden', border: 1, borderColor: 'divider' }}><MediaPreview url={main.url} title={main.caption || 'Main service image'} large /><Stack direction="row" gap={2} alignItems="center" justifyContent="space-between" sx={{ p: 2 }}><Chip size="small" label="Main image" /><Button color="error" disabled={busy} onClick={() => remove(main)}>Delete image</Button></Stack></Box> : <Typography color="text.secondary">Upload a main image to help clients recognize your service.</Typography>}
@@ -110,7 +110,7 @@ export default function ServiceMediaManager({ serviceId, catalog = false, onBusy
     </>}
     {editor?.mode === 'gallery' && <GalleryUploadDialog serviceId={serviceId} onClose={() => setEditor(null)} onBusyChange={value => { setBusy(value); onBusyChange?.(value); }} onUploaded={async count => { await refresh(); setMessage(`${count} gallery photo${count === 1 ? '' : 's'} uploaded.`); }} />}
     <Dialog open={Boolean(editor) && editor.mode !== 'gallery'} onClose={() => { if (!busy) setEditor(null); }} fullWidth maxWidth="sm">
-      <DialogTitle>{catalog ? editor?.item ? 'Edit catalog item' : 'Add catalog item' : editor?.mode === 'main' ? 'Upload main image' : 'Add gallery photo'}</DialogTitle>
+      <DialogTitle>{catalog ? editor?.item ? 'Edit package' : 'Add package' : editor?.mode === 'main' ? 'Upload main image' : 'Add gallery photo'}</DialogTitle>
       <DialogContent dividers><Stack spacing={2.5}>
         {error && <Alert severity="error">{error}</Alert>}
         {(preview || editor?.item?.url) && <MediaPreview url={preview || editor.item.url} title="Image preview" />}
