@@ -28,7 +28,7 @@ export function filterVendorInquiries(items, { bucket = 'all', serviceId = '', s
   return items.filter(item => (!bucket || bucket === 'all' || item.bucket === bucket)
     && (!serviceId || String(item.service_id) === String(serviceId))
     && (!status || normalizeInquiryStatus(item.status) === status)
-    && (!term || [item.event_name, item.client_first_name, item.client_last_name, item.service_name, item.business_name, item.inquiry_id, inquiryStatusLabel(item.status)].some(value => String(value ?? '').toLowerCase().includes(term))))
+    && (!term || [item.event_name, item.client_first_name, item.client_last_name, item.service_name, item.business_name, item.inquiry_id, item.venue_selection?.option_name, ...(item.venue_selection?.spaces || []).map(space => space.name), inquiryStatusLabel(item.status)].some(value => String(value ?? '').toLowerCase().includes(term))))
     .sort((a, b) => sort === 'event-date'
       ? dateValue(a.start_time, Infinity) - dateValue(b.start_time, Infinity)
       : dateValue(b.created_at, 0) - dateValue(a.created_at, 0));

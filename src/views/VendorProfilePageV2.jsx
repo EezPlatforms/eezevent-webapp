@@ -1,5 +1,7 @@
 "use client";
 import VendorProfileLogo from "../components/VendorProfileLogo";
+import PublicVenueSpaces from "../components/PublicVenueSpaces";
+import { publicVenueInventory } from "../lib/venueSpaces";
 import { vendorProfilePath } from "../lib/vendorProfilePath";
 import { useAuth } from "../lib/auth";
 import SendRoundedIcon from "@mui/icons-material/SendRounded";
@@ -27,11 +29,14 @@ import VendorMediaCarousel from "../components/VendorMediaCarousel";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import { fetchPublicServiceProfile, fetchServiceImages, fetchServiceCatalogItems, fetchVendorReviews } from "../lib/api";
 
-export default function VendorProfilePageV2({serviceId,initialProfile,returnTo = null, initialInquiry = false, initialInquiryEvent = ""}) {
+export default function VendorProfilePageV2({serviceId,initialProfile,returnTo = null, initialInquiry = false, initialInquiryEvent = "", initialBookingOption = ""}) {
   const { auth, isAuthenticated, authReady } = useAuth();
   const [inquiryOpen, setInquiryOpen] = useState(initialInquiry);
+  const [selectedOptionId, setSelectedOptionId] = useState(initialBookingOption);
+  useEffect(() => { setSelectedOptionId(initialBookingOption); }, [serviceId, initialBookingOption]);
   const inquiryParams = new URLSearchParams({ inquiry: "1" });
   if (returnTo) inquiryParams.set("returnTo", returnTo);
+  if (selectedOptionId) inquiryParams.set("bookingOption", String(selectedOptionId));
   const inquiryPath = `${vendorProfilePath(initialProfile?.service || { service_id: serviceId })}?${inquiryParams}`;
   const [profile, setProfile] = useState(initialProfile || null);
   const isDraft = profile?.service?.is_draft === true || profile?.service?.status === 'inactive';
@@ -61,6 +66,7 @@ export default function VendorProfilePageV2({serviceId,initialProfile,returnTo =
     url.searchParams.delete("returnTo");
     url.searchParams.delete("inquiry");
     url.searchParams.delete("inquiryEvent");
+    url.searchParams.delete("bookingOption");
     url.searchParams.delete("profileVersion");
     setBrowserShareUrl({ serviceId, url: url.href });
   }, [serviceId]);
@@ -126,6 +132,7 @@ export default function VendorProfilePageV2({serviceId,initialProfile,returnTo =
     } else await copyLink();
   };
   const service = profile?.service || {};
+  const venueInventory = publicVenueInventory(profile);
   const business = profile?.business || {};
   const businessAddress = [business.street, business.city, business.state, business.zip].filter(Boolean).join(", ");
   const socialLinks = vendorSocialLinks(service);
@@ -190,18 +197,19 @@ export default function VendorProfilePageV2({serviceId,initialProfile,returnTo =
       {(business.phone || business.email) && <Typography variant="body2" sx={{ mt: .5 }}>You can use their listed contact details to reach them directly.</Typography>}
     </Alert>}
     {isDraft && <Alert severity="info">Draft preview — this service is not currently active or accepting inquiries.</Alert>}
-    {canInquire && <VendorInquiry showTrigger={false} serviceSlug={service.slug} serviceId={serviceId} serviceName={service.name} returnTo={returnTo} open={inquiryOpen} onOpenChange={setInquiryOpen} initialEvent={initialInquiryEvent} />}
-    {canInquire && <Box sx={{ display: { xs: "block", md: "none" }, "@media print": { display: "none" }, position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 1100, bgcolor: "background.paper", p: 2, pb: "calc(16px + env(safe-area-inset-bottom, 0px))", boxShadow: 4 }}>{isAuthenticated ? <Button fullWidth variant="contained" onClick={() => setInquiryOpen(true)}>Send an inquiry</Button> : <Button fullWidth component={RouterLink} to={`/login?account=client&next=${encodeURIComponent(inquiryPath)}`} variant="contained">Log in to inquire</Button>}</Box>}
+    {canInquire && <VendorInquiry key={`${serviceId}-${auth?.userEmail || 'guest'}`} showTrigger={false} serviceSlug={service.slug} serviceId={serviceId} serviceName={service.name} returnTo={returnTo} open={inquiryOpen} onOpenChange={setInquiryOpen} initialEvent={initialInquiryEvent} bookingOptions={venueInventory.options} venueSpaces={venueInventory.spaces} bookingOptionId={selectedOptionId} onBookingOptionChange={setSelectedOptionId} />}
+    {canInquire && <Box sx={{ display: { xs: "block", md: "none" }, "@media print": { display: "none" }, position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 1100, bgcolor: "background.paper", p: 2, pb: "calc(16px + env(safe-area-inset-bottom, 0px))", boxShadow: 4 }}>{isAuthenticated ? <Button fullWidth variant="contained" onClick={() => setInquiryOpen(true)}>Send an inquiry</Button> : <Button fullWidth component={RouterLink} to={`/login?account=client&next=${encodeURIComponent(inquiryPath)}`} variant="contained">Sign in to EezEvent</Button>}</Box>}
     <Box component="nav" aria-label="Profile sections" sx={{ display: "flex", gap: { xs: 3, md: 4 }, borderBottom: "var(--eez-border-6)", overflowX: "auto" }}>
-      {[["about", "Overview"], ...(catalog.length ? [["services", "Catalog"]] : []), ["reviews", "Reviews"], ...(hasBusinessContact ? [["contact", "Business information"]] : []), ...(images.length > 5 ? [["portfolio", "All photos"]] : [])].map(([id, label]) => <Button key={id} component="a" href={`#${id}`} sx={{ color: "text.primary", borderRadius: 0, px: 0, pb: 1, flexShrink: 0, "&:hover": { color: "var(--eez-ink-4)", background: "transparent" } }}>{label}</Button>)}
+      {[["about", "Overview"], ...(venueInventory.spaces.length ? [["spaces", "Venue spaces"]] : []), ...(venueInventory.options.length ? [["booking-options", "Booking options"]] : []), ...(catalog.length ? [["services", "Packages"]] : []), ["reviews", "Reviews"], ...(hasBusinessContact ? [["contact", "Business information"]] : [])].map(([id, label]) => <Button key={id} component="a" href={`#${id}`} sx={{ color: "text.primary", borderRadius: 0, px: 0, pb: 1, flexShrink: 0, "&:hover": { color: "var(--eez-ink-4)", background: "transparent" } }}>{label}</Button>)}
     </Box>
     <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) 340px" }, gap: 3, alignItems: "start" }}>
     <Paper component="section" id="about" sx={card}><Typography component="h2" sx={sectionTitle}>About this service</Typography><Typography color="text.secondary" sx={{ lineHeight: 1.85, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{service.description || "The vendor hasn’t added a description yet."}</Typography>
 
     </Paper>
-    <Paper sx={{ ...card, p: { xs: 2, md: 3 } }}><Stack direction="column" justifyContent="space-between" alignItems="stretch" gap={2}><Box><Typography variant="body2" color="text.secondary">{priceLabel}</Typography><Typography component="h2" variant="h5" fontWeight={700}>{priceText}</Typography></Box>{canInquire && (isAuthenticated ? <Button variant="contained" startIcon={<SendRoundedIcon />} onClick={() => setInquiryOpen(true)}>Send an inquiry</Button> : <Button component={RouterLink} to={`/login?account=client&next=${encodeURIComponent(inquiryPath)}`} variant="contained">Log in to inquire</Button>)}{canInquire && isAuthenticated && <Typography variant="caption" color="text.secondary">Choose an event and share your requirements.</Typography>}{canInquire && !isAuthenticated && <Button component={RouterLink} to={`/register?next=${encodeURIComponent(inquiryPath)}`} variant="outlined">Create an account</Button>}</Stack></Paper>
+    <Paper sx={{ ...card, p: { xs: 2, md: 3 } }}><Stack direction="column" justifyContent="space-between" alignItems="stretch" gap={2}><Box><Typography variant="body2" color="text.secondary">{priceLabel}</Typography><Typography component="h2" variant="h5" fontWeight={700}>{priceText}</Typography></Box>{canInquire && (isAuthenticated ? <Button variant="contained" startIcon={<SendRoundedIcon />} onClick={() => setInquiryOpen(true)}>Send an inquiry</Button> : <Button component={RouterLink} to={`/login?account=client&next=${encodeURIComponent(inquiryPath)}`} variant="contained">Sign in to EezEvent</Button>)}{canInquire && isAuthenticated && <Typography variant="caption" color="text.secondary">Choose an event and share your requirements.</Typography>}{canInquire && !isAuthenticated && <Typography variant="body2" color="text.secondary">Sign in to EezEvent to contact this vendor and manage your event inquiries.</Typography>}{canInquire && !isAuthenticated && <Button component={RouterLink} to={`/register?next=${encodeURIComponent(inquiryPath)}`} variant="outlined">Create an EezEvent account</Button>}</Stack></Paper>
     </Box>
-    {catalog.length > 0 && <Paper component="section" id="services" sx={card}><Typography component="h2" sx={sectionTitle}>Packages Offered</Typography>
+    <PublicVenueSpaces spaces={venueInventory.spaces} options={venueInventory.options} cardSx={card} titleSx={sectionTitle} selectedOptionId={selectedOptionId} onSelectOption={canInquire ? id => { setSelectedOptionId(String(id)); setInquiryOpen(true); } : undefined} />
+    {catalog.length > 0 && <Paper component="section" id="services" sx={card}><Typography component="h2" sx={sectionTitle}>Packages</Typography>
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, minmax(0, 1fr))", md: "repeat(3, minmax(0, 1fr))", lg: "repeat(4, minmax(0, 1fr))" }, gap: 2 }}>
         {catalog.map((item, index) => <Paper key={item.id || index} sx={{ backgroundColor: "var(--eez-surface-17)", border: "var(--eez-border-7)", boxShadow: "none", borderRadius: 2, overflow: "hidden", breakInside: "avoid" }}>
           <ButtonBase onClick={() => setViewer({ kind: "catalog", index })} aria-label={`View ${item.title?.trim() || `service package ${index + 1}`}`} sx={{ ...imageButton, height: "100%", display: "flex", flexDirection: "column", alignItems: "stretch", justifyContent: "flex-start", cursor: "pointer", "&:hover": { backgroundColor: "action.hover" }, "&.Mui-focusVisible": { outline: "3px solid", outlineColor: "primary.main", outlineOffset: -3 } }}>
@@ -270,10 +278,7 @@ export default function VendorProfilePageV2({serviceId,initialProfile,returnTo =
         </Stack>
       </Box>}
     </Paper>}
-    {images.length > 5 && <Paper component="section" id="portfolio" sx={card}>
-      <Stack direction="row" gap={1} alignItems="center" sx={{ mb: 2.5 }}><PhotoLibraryOutlinedIcon /><Typography component="h2" sx={{ ...sectionTitle, mb: 0 }}>Portfolio</Typography></Stack>
-      <Box sx={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 1.5 }}>{images.slice(5).map((image, index) => <ButtonBase key={image.id || index} aria-label={`View ${profileImageTitle(image, index + 5)}`} onClick={() => setViewer({ kind: "portfolio", index: index + 5 })} sx={{ ...imageButton, position: "relative", borderRadius: 2, overflow: "hidden" }}><Box component="img" src={image.url} alt={image.caption || profileImageTitle(image, index + 5)} title={profileImageTitle(image, index + 5)} loading="lazy" sx={{ display: "block", width: "100%", height: { xs: 140, sm: 220 }, objectFit: "cover" }} /><Typography component="span" variant="body2" sx={imageTitleStyle}>{profileImageTitle(image, index + 5)}</Typography></ButtonBase>)}</Box>
-    </Paper>}
-    <VendorMediaCarousel items={viewerItems} index={viewer?.index ?? -1} label={viewer?.kind === "catalog" ? "Service packages" : "Vendor portfolio"} onChange={index => setViewer(current => current ? { ...current, index } : null)} onClose={() => setViewer(null)} />
+
+    <VendorMediaCarousel items={viewerItems} index={viewer?.index ?? -1} label={viewer?.kind === "catalog" ? "Packages" : "Vendor portfolio"} onChange={index => setViewer(current => current ? { ...current, index } : null)} onClose={() => setViewer(null)} />
   </Stack>;
 }

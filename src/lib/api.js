@@ -339,11 +339,18 @@ export const registerWithGoogle = payload => requestJson("/auth/google/register"
   body: JSON.stringify({ ...payload, provider: "google", client_platform: "web" }),
 });
 
-export const sendVendorInquiry = async ({ serviceId, eventId, message }) => {
+export const sendVendorInquiry = async ({ serviceId, eventId, message, bookingOptionId, guestCount }) => {
   if (!/^\d+$/.test(String(serviceId)) || !/^\d+$/.test(String(eventId))) throw new Error("Select a vendor and event before sending an inquiry.");
+  const selection = {};
+  if (bookingOptionId != null && bookingOptionId !== '') {
+    if (!/^\d+$/.test(String(bookingOptionId)) || Number(bookingOptionId) < 1) throw new Error("Choose a valid booking option.");
+    if (!/^\d+$/.test(String(guestCount)) || !Number.isSafeInteger(Number(guestCount)) || Number(guestCount) < 1 || Number(guestCount) > 2147483647) throw new Error("Enter a valid guest count.");
+    selection.booking_option_id = Number(bookingOptionId);
+    selection.guest_count = Number(guestCount);
+  }
   return requestJson("/inquiries/v2/inquiries", {
     method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ vendor_id: Number(serviceId), event_id: Number(eventId), message: String(message || "").trim() }),
+    body: JSON.stringify({ vendor_id: Number(serviceId), event_id: Number(eventId), message: String(message || "").trim(), ...selection }),
   });
 };
 
@@ -459,3 +466,26 @@ export const uploadEntityLogo = (kind, id, file) => {
   return requestJson(`/business/${kind}/${id}/logo`, { method: 'POST', body });
 };
 export const deleteEntityLogo = (kind, id) => requestJson(`/business/${kind}/${id}/logo`, { method: 'DELETE' });
+
+const normalizeVenueSpace = space => ({ ...space, image_url: normalizeAssetUrl(space.image_url) || null });
+export const fetchVenueSpaces = async serviceId => (await requestJson(`/business/service/${serviceId}/spaces`, { cache: 'no-store' })).map(normalizeVenueSpace);
+export const saveVenueSpace = (serviceId, spaceId, payload) => businessWrite(
+  `/business/service/${serviceId}/spaces${spaceId != null ? `/${spaceId}` : ''}`,
+  spaceId != null ? 'PUT' : 'POST', payload,
+).then(normalizeVenueSpace);
+export const fetchVenueBookingOptions = serviceId => requestJson(`/business/service/${serviceId}/booking-options`, { cache: 'no-store' });
+export const saveVenueBookingOption = (serviceId, optionId, payload) => businessWrite(
+  `/business/service/${serviceId}/booking-options${optionId != null ? `/${optionId}` : ''}`,
+  optionId != null ? 'PUT' : 'POST', payload,
+);
+
+export const uploadVenueSpaceImage = (serviceId, spaceId, file) => {
+  const body = new FormData();
+  body.append('file', file);
+  return requestJson(`/business/service/${serviceId}/spaces/${spaceId}/image`, { method: 'POST', body }).then(normalizeVenueSpace);
+};
+export const deleteVenueSpaceImage = (serviceId, spaceId) => requestJson(
+  `/business/service/${serviceId}/spaces/${spaceId}/image`, { method: 'DELETE' },
+).then(normalizeVenueSpace);
+
+export const fetchVenueOptionAvailability = (serviceId, eventId) => requestJson(`/inquiries/v2/inquiries/${serviceId}/venue-availability?${new URLSearchParams({ event_id: eventId })}`, { cache: 'no-store' });

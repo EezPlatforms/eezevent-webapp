@@ -29,3 +29,17 @@ test('login, signup, and event creation retain a safe vendor continuation', () =
   assert.equal(safeReturnPath(create), create);
   for (const target of ['https://example.com', '//example.com', '/\\example.com', undefined]) assert.equal(safeReturnPath(target), '/');
 });
+
+test('venue inquiries send selected IDs and guest counts without client-provided snapshots', async () => {
+  const originalFetch = globalThis.fetch;
+  let payload;
+  globalThis.fetch = async (url, options) => { payload = JSON.parse(options.body); return { ok: true, json: async () => ({ inquiry_id: 1 }) }; };
+  try {
+    await sendVendorInquiry({ serviceId: '9', eventId: '22', bookingOptionId: '3', guestCount: '150', message: 'Please quote' });
+    assert.deepEqual(payload, { vendor_id: 9, event_id: 22, booking_option_id: 3, guest_count: 150, message: 'Please quote' });
+    for (const guestCount of ['', '0', '1.5', '-2']) await assert.rejects(() => sendVendorInquiry({ serviceId:9, eventId:22, bookingOptionId:3, guestCount }), /guest count/);
+    const profile = '/vendors/venue?inquiry=1&bookingOption=3&inquiryEvent=22';
+    assert.equal(safeReturnPath(profile), profile);
+    assert.equal(safeReturnPath(`/events/new?returnTo=${encodeURIComponent(profile)}`), `/events/new?returnTo=${encodeURIComponent(profile)}`);
+  } finally { globalThis.fetch = originalFetch; }
+});

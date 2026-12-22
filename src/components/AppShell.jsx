@@ -50,7 +50,7 @@ function NavigationIcon({ to }) {
   return <Icon fontSize="small" />;
 }
 
-export default function AppShell({ children, contentSx }) {
+export default function AppShell({ children, contentSx, publicProfile = false }) {
   const { mode, toggleMode } = useColorMode();
   const location = useLocation();
   const { auth, isAuthenticated, logout } = useAuth();
@@ -79,6 +79,16 @@ export default function AppShell({ children, contentSx }) {
     if (auth?.userEmail) return auth.userEmail.split("@")[0];
     return "Account";
   }, [auth]);
+
+  if (publicProfile && !isAuthenticated) return <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <Container maxWidth="lg" component="header" sx={{ py: 1, display: 'flex', justifyContent: 'flex-end' }}>
+      <Button component={RouterLink} to={`/login?account=client&next=${encodeURIComponent(location.pathname || '/')}`} size="small" startIcon={<LoginRoundedIcon />}>Sign in to EezEvent</Button>
+    </Container>
+    <Container component="main" maxWidth="lg" sx={{ py: { xs: 2, md: 3 }, flex: 1, ...contentSx }}>{children}</Container>
+    <Container component="footer" maxWidth="lg" sx={{ py: 3, pb: { xs: 'calc(100px + env(safe-area-inset-bottom, 0px))', md: 3 }, textAlign: 'center' }}>
+      <Typography component="a" href="https://www.eezevent.com" variant="body2" color="text.secondary" sx={{ textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>Powered by EezEvent</Typography>
+    </Container>
+  </Box>;
 
   return (
     <Box sx={{ minHeight: "100vh" }}>
