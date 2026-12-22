@@ -345,7 +345,7 @@ export default function VendorDetailsDialog({ open, item, typeLabel, onClose }) 
                     }}
                   >
                     <Stack spacing={1.5}>
-                      <Typography variant="h6">Catalog</Typography>
+                      <Typography variant="h6">Packages</Typography>
                       {catalogItems.map((catalogItem) => (
                         <Paper
                           key={catalogItem.id}
@@ -360,7 +360,7 @@ export default function VendorDetailsDialog({ open, item, typeLabel, onClose }) 
                               <Box
                                 component="img"
                                 src={catalogItem.url}
-                                alt={catalogItem.title || service?.name || "Catalog item"}
+                                alt={catalogItem.title || service?.name || "Package"}
                                 sx={{
                                   width: "100%",
                                   height: 160,
@@ -370,7 +370,7 @@ export default function VendorDetailsDialog({ open, item, typeLabel, onClose }) 
                               />
                             ) : null}
                             <Typography fontWeight={700}>
-                              {catalogItem.title || "Catalog item"}
+                              {catalogItem.title || "Package"}
                             </Typography>
                             {catalogItem.price ? (
                               <Typography color="primary.light" fontWeight={700}>
