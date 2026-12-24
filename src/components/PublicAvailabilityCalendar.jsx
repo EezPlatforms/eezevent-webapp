@@ -8,7 +8,7 @@ import { fetchPublicAvailabilityCalendar } from '../lib/api';
 import { calendarCells, currentMonth, monthLabel, shiftMonth, WEEKDAYS, calendarDayLabel, initialCalendarDate, bookedRangeLabel, bookedSpacesLabel, bookedRangeKey } from '../lib/publicCalendar';
 
 export default function PublicAvailabilityCalendar({ service, cardSx }) {
-  if (service?.show_availability !== true || service.is_draft || service.status !== 'active') return null;
+  if (service?.show_availability !== true || service.can_receive_inquiries !== true || service.is_draft || service.status !== 'active') return null;
   return <Calendar key={service.service_id} serviceId={service.service_id} cardSx={cardSx} />;
 }
 function Calendar({ serviceId, cardSx }) {
@@ -28,23 +28,23 @@ function Calendar({ serviceId, cardSx }) {
     }).catch(error => { if (active) setState({ key, error: error.message || 'Unable to load availability.' }); });
     return () => { active = false; };
   }, [key, serviceId, month, option]);
-  return <Paper component="section" id="availability" aria-label="Availability calendar" sx={{ p: { xs: 2, md: 3 }, ...cardSx }}>
-    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(180px, .7fr) minmax(0, 1fr)' }, gap: { xs: 1.5, md: 3 }, alignItems: 'start' }}>
+  return <Paper component="section" id="availability" aria-label="Availability calendar" sx={{ p: { xs: 2, md: 3 }, ...cardSx, containerType: 'inline-size' }}>
+    <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.5, alignItems: 'start', '@container (min-width: 600px)': { gridTemplateColumns: 'minmax(180px, .7fr) minmax(0, 1fr)', gap: 3 } }}>
       <Stack spacing={{ xs: 1, md: 1.5 }}>
         <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
           <Typography component="h2" variant="h6" fontWeight={700}>Availability</Typography>
           <Typography variant="caption" sx={{ textAlign: 'right', fontSize: 10 }}><Box component="span" sx={{ color: 'success.main', fontWeight: 700 }}>● No bookings</Box> · <Box component="span" sx={{ color: 'error.main', fontWeight: 700 }}>● Has bookings</Box></Typography>
         </Stack>
-        <Typography variant="body2" color="text.secondary" sx={{ display: { xs: 'none', md: 'block' } }}>Select a date to see booked times. Customer and event details stay private.</Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ display: 'none', '@container (min-width: 600px)': { display: 'block' } }}>Select a date to see booked times. Customer and event details stay private.</Typography>
         {options.length > 0 && <TextField select label="Booking option" size="small" SelectProps={{ displayEmpty: true }} InputLabelProps={{ shrink: true }} value={option} onChange={event => setOption(event.target.value)} fullWidth>
           <MenuItem value="">All booking options</MenuItem>
           {options.map(item => <MenuItem key={item.id} value={String(item.id)} sx={{ whiteSpace: 'normal' }}>{item.name}</MenuItem>)}
         </TextField>}
         {options.length > 0 && !option && <Typography variant="caption" color="text.secondary">Bookings may affect only some spaces. Choose an option to see its schedule.</Typography>}
-        {selectedDay && <Box sx={{ display: { xs: 'none', md: 'block' } }}><DayDetails day={selectedDay} timezone={current.data.timezone} /></Box>}
-        <Typography variant="caption" color="text.secondary" sx={{ display: { xs: 'none', md: 'block' } }}>Unlisted times are not confirmed availability. Ask the vendor about your preferred hours.</Typography>
+        {selectedDay && <Box sx={{ display: 'none', '@container (min-width: 600px)': { display: 'block' } }}><DayDetails day={selectedDay} timezone={current.data.timezone} /></Box>}
+        <Typography variant="caption" color="text.secondary" sx={{ display: 'none', '@container (min-width: 600px)': { display: 'block' } }}>Unlisted times are not confirmed availability. Ask the vendor about your preferred hours.</Typography>
       </Stack>
-      <Box sx={{ width: '100%', maxWidth: 560, justifySelf: { xs: 'stretch', md: 'end' }, minWidth: 0 }}>
+      <Box sx={{ width: '100%', maxWidth: 560, justifySelf: 'center', minWidth: 0, '@container (min-width: 600px)': { justifySelf: 'end' } }}>
         <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
           <Button aria-label="Previous availability month" onClick={() => setMonth(value => shiftMonth(value, -1))} sx={{ minWidth: 40 }}>‹</Button>
           <Typography component="h3" variant="body2" fontWeight={700} aria-live="polite">{monthLabel(month)}</Typography>
@@ -57,7 +57,7 @@ function Calendar({ serviceId, cardSx }) {
             <Typography sx={{ fontSize: 9, lineHeight: 1.2, color: day.status === 'booked' ? 'error.main' : 'success.main' }}>{day.status === 'booked' ? 'Has' : 'No'}<br />bookings</Typography>
           </Button> : <Box key={`blank-${index}`} />)}
         </Box>}
-        {selectedDay && <Box sx={{ display: { xs: 'block', md: 'none' }, mt: 1.5 }}><DayDetails day={selectedDay} timezone={current.data.timezone} /><Typography variant="caption" color="text.secondary">Unlisted times are not confirmed availability. Ask the vendor about your preferred hours.</Typography></Box>}
+        {selectedDay && <Box sx={{ display: 'block', mt: 1.5, '@container (min-width: 600px)': { display: 'none' } }}><DayDetails day={selectedDay} timezone={current.data.timezone} /><Typography variant="caption" color="text.secondary">Unlisted times are not confirmed availability. Ask the vendor about your preferred hours.</Typography></Box>}
       </Box>
     </Box>
   </Paper>;
