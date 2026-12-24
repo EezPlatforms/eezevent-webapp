@@ -1,5 +1,6 @@
 "use client";
 import VendorProfileLogo from "../components/VendorProfileLogo";
+import PublicAvailabilityCalendar from "../components/PublicAvailabilityCalendar";
 import PublicVenueSpaces from "../components/PublicVenueSpaces";
 import { publicVenueInventory } from "../lib/venueSpaces";
 import { vendorProfilePath } from "../lib/vendorProfilePath";
@@ -194,7 +195,7 @@ export default function VendorProfilePage({serviceId,initialProfile,returnTo = n
     {isDraft && <Alert severity="info">Draft preview — this service is not currently active or accepting inquiries.</Alert>}
     {canInquire && <VendorInquiry key={`${serviceId}-${auth?.userEmail || 'guest'}`} serviceSlug={service.slug} serviceId={serviceId} serviceName={service.name} returnTo={returnTo} open={inquiryOpen} onOpenChange={setInquiryOpen} initialEvent={initialInquiryEvent} bookingOptions={venueInventory.options} venueSpaces={venueInventory.spaces} bookingOptionId={selectedOptionId} onBookingOptionChange={setSelectedOptionId} />}
     <Box component="nav" aria-label="Profile sections" sx={{ display: "flex", gap: { xs: 3, md: 4 }, borderBottom: "var(--eez-border-6)", overflowX: "auto" }}>
-      {[["about", "Overview"], ...(hasBusinessContact ? [["contact", "Business information"]] : []), ...(venueInventory.spaces.length ? [["spaces", "Venue spaces"]] : []), ...(venueInventory.options.length ? [["booking-options", "Booking options"]] : []), ...(catalog.length ? [["services", "Packages"]] : []), ["reviews", "Reviews"]].map(([id, label]) => <Button key={id} component="a" href={`#${id}`} sx={{ color: "text.primary", borderRadius: 0, px: 0, pb: 1, flexShrink: 0, "&:hover": { color: "var(--eez-ink-4)", background: "transparent" } }}>{label}</Button>)}
+      {[["about", "Overview"], ...(service.show_availability === true && service.can_receive_inquiries === true && !isDraft ? [["availability", "Availability"]] : []), ...(hasBusinessContact ? [["contact", "Business information"]] : []), ...(venueInventory.spaces.length ? [["spaces", "Venue spaces"]] : []), ...(venueInventory.options.length ? [["booking-options", "Booking options"]] : []), ...(catalog.length ? [["services", "Packages"]] : []), ["reviews", "Reviews"]].map(([id, label]) => <Button key={id} component="a" href={`#${id}`} sx={{ color: "text.primary", borderRadius: 0, px: 0, pb: 1, flexShrink: 0, "&:hover": { color: "var(--eez-ink-4)", background: "transparent" } }}>{label}</Button>)}
     </Box>
     <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) 310px" }, gap: { xs: 3, md: 4 }, alignItems: "start" }}>
     <Stack spacing={3} sx={{ minWidth: 0, "& > *[id]": { scrollMarginTop: 32 } }}>
@@ -234,6 +235,7 @@ export default function VendorProfilePage({serviceId,initialProfile,returnTo = n
         </Stack>
       </Box>}
     </Paper>}
+    <PublicAvailabilityCalendar service={service} cardSx={card} />
     <PublicVenueSpaces spaces={venueInventory.spaces} options={venueInventory.options} cardSx={card} titleSx={sectionTitle} selectedOptionId={selectedOptionId} onSelectOption={canInquire ? id => { setSelectedOptionId(String(id)); setInquiryOpen(true); } : undefined} />
     {catalog.length > 0 && <Paper component="section" id="services" sx={card}><Typography component="h2" sx={sectionTitle}>Packages</Typography>
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)" }, gap: 2 }}>
