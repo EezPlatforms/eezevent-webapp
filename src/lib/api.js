@@ -489,3 +489,5 @@ export const deleteVenueSpaceImage = (serviceId, spaceId) => requestJson(
 ).then(normalizeVenueSpace);
 
 export const fetchVenueOptionAvailability = (serviceId, eventId) => requestJson(`/inquiries/v2/inquiries/${serviceId}/venue-availability?${new URLSearchParams({ event_id: eventId })}`, { cache: 'no-store' });
+
+export const fetchPublicAvailabilityCalendar = (serviceId, month, optionId = '') => requestJson(`/business/public/service/${encodeURIComponent(serviceId)}/availability-calendar?${new URLSearchParams({ month, ...(optionId ? { booking_option_id: optionId } : {}) })}`, { cache: 'no-store' });
