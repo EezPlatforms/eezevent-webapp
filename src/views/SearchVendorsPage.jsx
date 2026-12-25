@@ -1,4 +1,6 @@
 "use client";
+import AnalyticsExposure from "../components/AnalyticsExposure";
+import { analyticsId } from "../lib/analytics";
 import { vendorProfilePath } from "../lib/vendorProfilePath";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import WorkspacePremiumOutlinedIcon from "@mui/icons-material/WorkspacePremiumOutlined";
@@ -142,6 +144,7 @@ export default function SearchVendorsPage() {
   const [moreError, setMoreError] = useState("");
   const [filterAnchor, setFilterAnchor] = useState(null);
   const requestId = useRef(0);
+  const analyticsContext = useRef(analyticsId());
   const morePending = useRef(false);
 
   useEffect(() => () => { requestId.current += 1; }, []);
@@ -185,6 +188,7 @@ export default function SearchVendorsPage() {
 
   const runSearch = async (nextZip = zipcode, types = selectedTypes) => {
     const id = ++requestId.current;
+    analyticsContext.current = analyticsId();
     setHasMore(false);
     setMoreLoading(false);
     setMoreError("");
@@ -250,6 +254,7 @@ export default function SearchVendorsPage() {
       const saved = readVendorSearch(initialZip);
       const category = searchParams.get("type") || "all";
       if (saved?.version === 2 && saved.category === category) {
+        if (/^[0-9a-f-]{36}$/i.test(saved.analyticsContext || '')) analyticsContext.current = saved.analyticsContext;
         setPage(saved.page || 1);
         setHasMore(Boolean(saved.hasMore));
         setTotal(saved.total ?? saved.results.length);
@@ -272,7 +277,7 @@ export default function SearchVendorsPage() {
 
   const returnTo = vendorSearchUrl(searchParams.get("zipcode"), selectedTypes);
   const rememberSearch = () => saveVendorSearch({
-    version: 2, zipcode: searchParams.get("zipcode"), category: selectedTypes[0], results, serviceTypesMap, scrollY: window.scrollY, page, hasMore, total,
+    version: 2, analyticsContext: analyticsContext.current, zipcode: searchParams.get("zipcode"), category: selectedTypes[0], results, serviceTypesMap, scrollY: window.scrollY, page, hasMore, total,
   });
 
   return (
@@ -495,12 +500,12 @@ export default function SearchVendorsPage() {
       <Grid container spacing={3}>
         {!loading && filteredResults.map((item) => (
           <Grid key={item?.service?.service_id || item?.service?.name} size={{ xs: 12, md: 6, xl: 4 }}>
-            <ServiceCard
+            <AnalyticsExposure serviceId={item?.service?.service_id} contextId={analyticsContext.current}><ServiceCard
               item={item}
               returnTo={returnTo}
               onOpen={rememberSearch}
               typeLabel={serviceTypesMap?.[item?.service?.type] || item?.service?.type_name}
-            />
+            /></AnalyticsExposure>
           </Grid>
         ))}
       </Grid>

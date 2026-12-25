@@ -1,3 +1,4 @@
+import { analyticsId } from "./analyticsQueue.js";
 import { isSocialOnlyAuth } from "./authMode.js";
 const rawBaseUrl = String(
   process.env.NEXT_PUBLIC_API_BASE_URL ||
@@ -349,7 +350,7 @@ export const sendVendorInquiry = async ({ serviceId, eventId, message, bookingOp
     selection.guest_count = Number(guestCount);
   }
   return requestJson("/inquiries/v2/inquiries", {
-    method: "POST", headers: { "Content-Type": "application/json" },
+    method: "POST", headers: { "Content-Type": "application/json", "X-Analytics-Visitor-Id": getAnalyticsVisitorId() },
     body: JSON.stringify({ vendor_id: Number(serviceId), event_id: Number(eventId), message: String(message || "").trim(), ...selection }),
   });
 };
@@ -491,3 +492,28 @@ export const deleteVenueSpaceImage = (serviceId, spaceId) => requestJson(
 export const fetchVenueOptionAvailability = (serviceId, eventId) => requestJson(`/inquiries/v2/inquiries/${serviceId}/venue-availability?${new URLSearchParams({ event_id: eventId })}`, { cache: 'no-store' });
 
 export const fetchPublicAvailabilityCalendar = (serviceId, month, optionId = '') => requestJson(`/business/public/service/${encodeURIComponent(serviceId)}/availability-calendar?${new URLSearchParams({ month, ...(optionId ? { booking_option_id: optionId } : {}) })}`, { cache: 'no-store' });
+
+
+let analyticsVisitor;
+export const getAnalyticsVisitorId = () => {
+  if (analyticsVisitor) return analyticsVisitor;
+  analyticsVisitor = analyticsId();
+  if (typeof window !== 'undefined') {
+    try {
+      const key = 'eezevent.analytics.visitor';
+      const saved = window.localStorage.getItem(key);
+      if (/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(saved || '')) analyticsVisitor = saved;
+      window.localStorage.setItem(key, analyticsVisitor);
+    } catch { /* Storage is optional. */ }
+  }
+  return analyticsVisitor;
+};
+
+export const sendAnalyticsEvents = async payload => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    return await requestJson('/analytics/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), keepalive: true, signal: controller.signal });
+  } finally { clearTimeout(timer); }
+};
+export const fetchVendorAnalytics = (days = 30, serviceId = '') => requestJson(`/analytics/vendor?days=${days}${serviceId ? `&service_id=${encodeURIComponent(serviceId)}` : ''}`, { cache: 'no-store' });

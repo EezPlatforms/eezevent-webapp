@@ -1,4 +1,5 @@
 "use client";
+import { useProfileVisit } from "../components/AnalyticsExposure";
 import VendorProfileLogo from "../components/VendorProfileLogo";
 import PublicAvailabilityCalendar from "../components/PublicAvailabilityCalendar";
 import PublicVenueSpaces from "../components/PublicVenueSpaces";
@@ -39,6 +40,7 @@ export default function VendorProfilePageV2({serviceId,initialProfile,returnTo =
   if (selectedOptionId) inquiryParams.set("bookingOption", String(selectedOptionId));
   const inquiryPath = `${vendorProfilePath(initialProfile?.service || { service_id: serviceId })}?${inquiryParams}`;
   const [profile, setProfile] = useState(initialProfile || null);
+  useProfileVisit(authReady && auth?.userType !== 'vendor' ? profile?.service?.service_id : null);
   const isDraft = profile?.service?.is_draft === true || profile?.service?.status === 'inactive';
   const canInquire = !isDraft && profile?.service?.can_receive_inquiries === true && authReady && (!isAuthenticated || auth?.userType === "client");
   const inquiriesUnavailable = !isDraft && profile?.service?.can_receive_inquiries === false && authReady && (!isAuthenticated || auth?.userType === "client");
