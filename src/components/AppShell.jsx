@@ -1,4 +1,5 @@
 "use client";
+import InsightsOutlinedIcon from "@mui/icons-material/InsightsOutlined";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import InboxOutlinedIcon from "@mui/icons-material/InboxOutlined";
@@ -39,6 +40,7 @@ import { useAuth } from "../lib/auth";
 
 const navigationIcons = {
   "/dashboard": DashboardOutlinedIcon,
+  "/analytics": InsightsOutlinedIcon,
   "/business-admin": StorefrontOutlinedIcon,
   "/inquiries": InboxOutlinedIcon,
   "/events": EventOutlinedIcon,
@@ -57,14 +59,16 @@ export default function AppShell({ children, contentSx, publicProfile = false })
   const [accountAnchor, setAccountAnchor] = useState(null);
   const [mobileAnchor, setMobileAnchor] = useState(null);
   const theme = useTheme();
-  const desktop = useMediaQuery(theme.breakpoints.up("md"));
+  const businessHeader = isAuthenticated && auth?.userType === "vendor";
+  const headerBreakpoint = businessHeader ? "lg" : "md";
+  const desktop = useMediaQuery(theme.breakpoints.up(headerBreakpoint));
   useEffect(() => {
     setMobileAnchor(null);
     setAccountAnchor(null);
   }, [desktop, location.pathname]);
   const visibleNavItems = useMemo(
     () =>
-      [...(isAuthenticated && auth?.userType === "vendor" ? [{ to: "/dashboard", label: "Dashboard" }, { to: "/inquiries", label: "Inquiries" }, { to: "/business-admin", label: "Businesses" }] : []), ...navItems].filter((item) => {
+      [...(isAuthenticated && auth?.userType === "vendor" ? [{ to: "/dashboard", label: "Dashboard" }, { to: "/analytics", label: "Analytics" }, { to: "/inquiries", label: "Inquiries" }, { to: "/business-admin", label: "Businesses" }] : []), ...navItems].filter((item) => {
         if (isAuthenticated && item.to === "/login") return false;
         if (item.to === "/events") {
           return isAuthenticated && auth?.userType === "client";
@@ -106,9 +110,9 @@ export default function AppShell({ children, contentSx, publicProfile = false })
       >
         <Container maxWidth="lg">
           <Toolbar disableGutters sx={{ minHeight: 84, gap: { xs: 1, sm: 2 }, justifyContent: "space-between" }}>
-            <BrandIdentity />
+            <BrandIdentity business={businessHeader} banner />
 
-            <Stack direction="row" spacing={1} alignItems="center">
+            <Stack direction="row" spacing={1} alignItems="center" sx={{ flexShrink: 0 }}>
               {visibleNavItems.filter(item => item.to !== '/search-vendors' && (!isAuthenticated || item.label !== 'Help')).map((item) => {
                   const selected =
                     !item.external && (item.to === "/" ? location.pathname === "/" : location.pathname.startsWith(item.to));
@@ -125,7 +129,7 @@ export default function AppShell({ children, contentSx, publicProfile = false })
                       variant={selected ? "contained" : "text"}
                       color={selected ? "primary" : "inherit"}
                       sx={{
-                        display: { xs: "none", md: "inline-flex" },
+                        display: { xs: "none", [headerBreakpoint]: "inline-flex" },
                         color: selected ? "common.white" : "var(--eez-ink-12)",
                         minWidth: "auto",
                         px: selected ? 1.5 : 1,
@@ -137,7 +141,7 @@ export default function AppShell({ children, contentSx, publicProfile = false })
                   );
                 })}
               <Tooltip title="Search vendors">
-                <IconButton component={RouterLink} to="/search-vendors" aria-label="Search vendors" aria-current={location.pathname.startsWith('/search-vendors') ? 'page' : undefined} color="inherit" sx={{ display: { xs: 'none', md: 'inline-flex' }, color: 'var(--eez-ink-12)', ...(location.pathname.startsWith('/search-vendors') ? { bgcolor: 'action.selected' } : {}) }}>
+                <IconButton component={RouterLink} to="/search-vendors" aria-label="Search vendors" aria-current={location.pathname.startsWith('/search-vendors') ? 'page' : undefined} color="inherit" sx={{ display: { xs: 'none', [headerBreakpoint]: 'inline-flex' }, color: 'var(--eez-ink-12)', ...(location.pathname.startsWith('/search-vendors') ? { bgcolor: 'action.selected' } : {}) }}>
                   <SearchRoundedIcon />
                 </IconButton>
               </Tooltip>
@@ -154,7 +158,7 @@ export default function AppShell({ children, contentSx, publicProfile = false })
                     startIcon={<PersonOutlineRoundedIcon fontSize="small" />}
                     onClick={(event) => setAccountAnchor(event.currentTarget)}
                     sx={{
-                      display: { xs: "none", md: "inline-flex" },
+                      display: { xs: "none", [headerBreakpoint]: "inline-flex" },
                       color: "var(--eez-ink-13)",
                       px: 1.25,
                       minWidth: "auto",
@@ -214,7 +218,7 @@ export default function AppShell({ children, contentSx, publicProfile = false })
                 aria-expanded={Boolean(mobileAnchor)}
                 color="inherit"
                 onClick={event => setMobileAnchor(event.currentTarget)}
-                sx={{ display: { xs: "inline-flex", md: "none" } }}
+                sx={{ display: { xs: "inline-flex", [headerBreakpoint]: "none" } }}
               >
                 <MenuRoundedIcon />
               </IconButton>
@@ -250,7 +254,7 @@ export default function AppShell({ children, contentSx, publicProfile = false })
                 {isAuthenticated && <MenuItem onClick={async () => { setMobileAnchor(null); await logout(); }} sx={{ py: 1.5, gap: 1 }}><LogoutRoundedIcon fontSize="small" />Logout</MenuItem>}
               </Menu>
               {!isAuthenticated && <Tooltip title={`Switch to ${mode === "light" ? "dark" : "light"} mode`}>
-                <IconButton sx={{ display: { xs: "none", md: "inline-flex" } }} color="inherit" onClick={toggleMode} aria-label={`Switch to ${mode === "light" ? "dark" : "light"} mode`}>
+                <IconButton sx={{ display: { xs: "none", [headerBreakpoint]: "inline-flex" } }} color="inherit" onClick={toggleMode} aria-label={`Switch to ${mode === "light" ? "dark" : "light"} mode`}>
                   {mode === "light" ? <DarkModeRoundedIcon /> : <LightModeRoundedIcon />}
                 </IconButton>
               </Tooltip>}
